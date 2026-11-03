@@ -1,6 +1,6 @@
 [project]
 name = "recoverbench"
-version = "1.0.0"
+version = "1.2.0"
 description = "RecoverBench: A Systematic Benchmark for Error Recovery in Robotic Manipulation"
 readme = "README.md"
 license = {text = "MIT"}

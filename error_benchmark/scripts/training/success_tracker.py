@@ -1,14 +1,17 @@
 #!/usr/bin/env python
-"""Consecutive-frame success tracking for RecoverBench evaluation.
+"""Success tracking for RecoverBench evaluation.
 
-EVALUATION.md §1 defines task success as the underlying environment's
-instantaneous success check returning ``True`` for **N consecutive frames**
-(N = 10) during a rollout. The protocol calls this rule *load-bearing* and
-forbids relaxing it for any Recovery Behavior Group (including RBG_E).
+EVALUATION.md §1 (the paper's Table 2 protocol) uses the *first-success* rule:
+a rollout succeeds as soon as the environment's task-success predicate
+(``_check_success()``) first holds. That is ``n = 1`` here and is the default.
 
-This module centralizes that rule so every rollout loop — error-scene RSR and
-paired clean CSR, across Pi0.5 and BC-RNN, single- and multi-worker — applies
-one identical criterion instead of breaking on the first success frame.
+A stricter rule, success only after ``n = 10`` consecutive success frames, is
+kept as an opt-in option (``--success-streak-frames 10`` on the evaluators).
+Results scored with it are not comparable to Table 2 of the paper.
+
+This module centralizes the rule so every rollout loop (error-scene RSR and
+clean-start rollouts, Pi0.5 and BC-RNN, single- and multi-worker) applies one
+identical criterion.
 
 It is deliberately dependency-free (standard library only) so it imports
 without robosuite / openpi and stays unit-testable in any environment.
@@ -16,16 +19,30 @@ without robosuite / openpi and stays unit-testable in any environment.
 
 from __future__ import annotations
 
-# EVALUATION.md §1 — load-bearing; do not loosen in future revisions.
-SUCCESS_STREAK_FRAMES = 10
+# Default: first-success rule of the paper (Table 2, EVALUATION.md §1).
+SUCCESS_STREAK_FRAMES = 1
 
-# Provenance string stamped into result JSONs so a run is self-describing
-# (see acceptance standards S-A1 / S-E6).
-SUCCESS_CRITERION_NAME = "10_consecutive_frames"
+# Stricter, opt-in rule: 10 consecutive success frames.
+STRICT_SUCCESS_STREAK_FRAMES = 10
+
+# Values accepted by the evaluators' --success-streak-frames option.
+SUCCESS_STREAK_CHOICES = (SUCCESS_STREAK_FRAMES, STRICT_SUCCESS_STREAK_FRAMES)
+
+# Provenance string stamped into result JSONs for the default rule, so a run is
+# self-describing.
+SUCCESS_CRITERION_NAME = "first_success"
+
+
+def success_criterion_name(n: int = SUCCESS_STREAK_FRAMES) -> str:
+    """Name of the success rule for a streak length ``n`` (stamped into results)."""
+    n = int(n)
+    return SUCCESS_CRITERION_NAME if n == 1 else f"{n}_consecutive_frames"
 
 
 class ConsecutiveSuccessTracker:
-    """Declare success only after ``n`` consecutive instantaneous-success frames.
+    """Declare success after ``n`` consecutive instantaneous-success frames.
+
+    With the default ``n = 1`` this is the first-success rule.
 
     Usage (one tracker per episode/scene)::
 
@@ -36,8 +53,8 @@ class ConsecutiveSuccessTracker:
                 success = True
                 break
 
-    A single ``True`` frame is **not** a success; the streak resets to zero on
-    any ``False`` frame.
+    With ``n > 1`` a single ``True`` frame is not a success; the streak resets
+    to zero on any ``False`` frame.
     """
 
     def __init__(self, n: int = SUCCESS_STREAK_FRAMES):

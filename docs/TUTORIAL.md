@@ -4,23 +4,28 @@
 
 This is the end-user tutorial for the RecoverBench data-collection and pipeline workflow. The shell commands work as written. Reviewers who only need the **evaluation protocol** should read [`../EVALUATION.md`](../EVALUATION.md); reviewers who only need the **dataset card** should read [`../DATASHEET.md`](../DATASHEET.md).
 
-The sections below cover, in order: (1) environment setup including SpaceMouse on Linux; (2) recovery demonstration collection via SpaceMouse teleoperation; (3) v5 error scene generation; (4) MimicGen augmentation of recovery demonstrations; and (5) data preparation for downstream training. Cross-references to file paths and command lines apply identically to all readers.
+The sections below cover, in order: (1) environment setup including SpaceMouse on Linux; (2) recovery demonstration collection via SpaceMouse teleoperation; (3) MimicGen augmentation of recovery demonstrations; (4) the output data layout; (5) transfer to a compute server; and (6) an FAQ. Error scene generation (the v5 pipeline) is described in the [README](../README.md#v5-error-scene-pipeline). Cross-references to file paths and command lines apply identically to all readers.
 
 ---
 
 ## 1. Environment Setup
 
+Use the same environment as the [README](../README.md#environment-setup) (`error_recovery`); `setup_env.sh` is only for exported portable collection packages, not this repository.
+
 ```bash
 # 1. Install system dependencies (Linux)
 sudo apt-get install -y libhidapi-dev libglfw3-dev
 
-# 2. Create conda environment (one-time setup)
-bash setup_env.sh
+# 2. Create the conda environment (one-time setup, as in the README)
+conda create -n error_recovery python=3.10 -y
+conda activate error_recovery
+pip install -e ".[dev,collection]"
+git submodule update --init --recursive
+pip install -e shared/mimicgen_workspace/robosuite
+pip install -e shared/mimicgen_workspace/mimicgen
+pip install -e shared/mimicgen_workspace/robosuite-task-zoo
 
-# 3. Activate environment
-conda activate recovery_collect
-
-# 4. Verify
+# 3. Verify
 python -c "import mujoco; import robosuite; print('OK')"
 ```
 
@@ -40,7 +45,7 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 ### Quick Start
 
 ```bash
-conda activate recovery_collect
+conda activate error_recovery
 
 # Collect a single subtype (8 demos)
 python error_benchmark/scripts/collection/2_collect_recovery_demos.py \
@@ -66,7 +71,7 @@ bash collect_all.sh --resume            # Resume from checkpoint
 
 1. Script automatically loads an error scene (optional: plays injection animation)
 2. Use SpaceMouse to control robot arm to recover from error and complete the task
-3. After 10 consecutive frames satisfying `check_success()`, automatic validation (release + lift 10cm)
+3. After `success_hold_frames` (10 by default in `recovery_collection.yaml`) consecutive frames satisfying `check_success()`, automatic validation (release + lift 10cm). This is a collection-time quality check, not the evaluation success rule (see [EVALUATION.md](../EVALUATION.md)).
 4. Automatic MimicGen compatibility check (action replay + scene augmentation)
 5. Demos passing validation count toward the quota, saved and next scene loaded
 
@@ -98,10 +103,13 @@ python error_benchmark/scripts/augmentation/3_mimicgen_recovery_augment.py \
     --task stack --target_per_subtype 10 --render
 ```
 
-Three augmentation modes:
-- **3A Scene Augmentation** — Replay recovery actions on different error scenes (object positions vary)
-- **3B Cross-degree** — D0 demo -> D1 (add rotation/displacement perturbation)
-- **3C Cross-subtype** — Transfer between different error types within the same RBG
+The released augmented corpus (8,957 trajectories) comes from two generators, and every augmented trajectory keeps the task, subtype and degree of its source demonstration:
+- **Scene augmentation** — MimicGen-style subtask warping: non-anchored task objects are re-placed on top of the fixed post-error robot state, and the source end-effector poses are warped to the new object poses.
+- **Source replay** — the recorded human actions are re-executed from the recorded error state and kept when the task succeeds.
+
+Demonstrations are segmented at the gripper-close event into `pre_grasp` and `post_grasp` subtasks; RBG-aware segmentation is an optional mode of `RecoverySegmenter`. The script also contains cross-degree (3B) and cross-subtype (3C) modes, which were not used for the released corpus.
+
+Successful recovery trajectories generated automatically from training error scenes (used for the recovery-policy training data) are produced with `error_benchmark/scripts/augmentation/3c_generate_from_error_scene.py`.
 
 ---
 
@@ -123,7 +131,7 @@ error_benchmark/outputs/recovery/
 | `actions` | (N, 7) | Action sequence |
 | `states` | (N+1, state_dim) | MuJoCo sim states |
 | `eef_positions` | (N+1, 3) | End-effector positions |
-| `target_poses` | (N, 4, 4) | OSC controller target poses |
+| `target_poses` | (N, 4, 4) | OSC controller target poses (optional; absent in augmented NPZs) |
 | `gripper_states` | (N+1,) | Gripper open/close degree |
 | `obj_{name}` | (N+1, 3) | Object positions |
 | `obj_{name}_quat` | (N+1, 4) | Object quaternions (w,x,y,z) |

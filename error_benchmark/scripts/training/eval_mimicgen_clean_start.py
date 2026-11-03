@@ -1,23 +1,31 @@
 #!/usr/bin/env python3
 """
-Evaluate a VLA policy (served via OpenPI) on 9 MimicGen tasks.
-Based on Phoenix CVPR 2025 evaluation protocol.
+Clean-start (Normal SR) evaluator for a policy served via openpi.
+
+Runs episodes from MimicGen's clean initial-state distribution, following
+MimicGen's evaluation setting: 50 episodes per task and MimicGen's per-task
+rollout horizons (TASK_CONFIGS below: 400 or 500 steps, capped at 500). An
+episode succeeds as soon as the environment reports success (first-success
+rule). TASK_CONFIGS defines 10 environments; the paper's Normal SR uses the
+D0 variant of each of the six tasks (PickPlace_D0, Coffee_D0, Stack_D0,
+StackThree_D0, Threading_D0, ThreePieceAssembly_D0), which is what
+launch_pi05_mimicgen_sr.sh runs. Based on the Phoenix (CVPR 2025) MimicGen
+evaluation script.
 
 Usage:
-    # Start policy server first (openpi05 env):
-    conda run -n openpi05 python scripts/start_vla_server.py \
-        --model_type pi0 --config_name pi05_base_mimicgen_phoenix \
-        --checkpoint /path/to/checkpoint --port 8000
+    # Preferred: launch server + evaluation for all six tasks
+    bash error_benchmark/scripts/training/launch_pi05_mimicgen_sr.sh all
 
-    # Run evaluation (mimicgen_env):
-    MUJOCO_GL=egl python evaluate_mimicgen.py \
-        --host 0.0.0.0 --port 8000 \
-        --tasks all --num-trials-per-task 50
+    # Manual: start the policy server first (openpi05 env, from the openpi checkout)
+    python error_benchmark/scripts/training/start_openpi_serve_policy_safe.py \
+        --port 8000 policy:checkpoint \
+        --policy.config pi05_benchmark_<task>_merged_inference \
+        --policy.dir /path/to/checkpoint
 
-    # Evaluate a single task:
-    MUJOCO_GL=egl python evaluate_mimicgen.py \
-        --host 0.0.0.0 --port 8000 \
-        --tasks Coffee_D0 --num-trials-per-task 50
+    # Then evaluate one task (mimicgen_env)
+    MUJOCO_GL=egl python error_benchmark/scripts/training/eval_mimicgen_clean_start.py \
+        --args.host localhost --args.port 8000 \
+        --args.tasks Stack_D0 --args.num-trials-per-task 50
 """
 
 import collections

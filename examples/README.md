@@ -14,6 +14,6 @@ python scripts/inspect_examples.py
 This checks arrays, trajectory lengths, JSON metadata, and sample hashes. See
 [DATA_FORMAT.md](../docs/DATA_FORMAT.md) for optional fields and array conventions.
 
-Upstream seeds are fetched into `seed_demos/` with `python scripts/download_data.py data --seeds`. The five release archives
-total approximately 9.7 GB compressed; upstream seeds and prepared training formats
+Upstream seeds are fetched into `seed_demos/` with `python scripts/download_data.py data --seeds`. The four release archives
+total approximately 9.2 GB compressed; upstream seeds and prepared training formats
 require additional disk space. See [RELEASE.md](../docs/RELEASE.md).

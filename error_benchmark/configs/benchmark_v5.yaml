@@ -72,12 +72,15 @@ quota:
 injection:
   context_window: 50              # Frames to replay before injection (sim state + rendering)
   max_injection_steps: 30         # Max steps for skill.inject()
-  post_injection_steps: 20        # Steps to observe after injection (validation)
+  post_injection_steps: 20        # Neutral-action settle steps after the skill's injection (post_sim_state is taken after them)
   seed: 42
 
 # ─── Error Skill Parameters ───
-# Degrees: D0 = easy (small displacement <10-15cm, prefer no rotation)
-#          D1 = hard (large displacement >10-15cm, prefer rotation)
+# Degrees: D0/D1 is the degree commanded at injection, with the per-skill
+# sampling ranges below (paper appendix, Table 5 "Quantitative D0/D1
+# definitions"). Ranges not listed here use the defaults in
+# error_benchmark/framework/error_skills/e01-e12. Each scene must also pass the
+# skill's validate() (paper appendix, Table 4).
 error_skills:
   # E10: stuck_no_progress (D0/D1)
   stuck_no_progress:
@@ -98,7 +101,6 @@ error_skills:
   # E2: drop_in_transit (D0/D1)
   drop_in_transit:
     target_distance_threshold: 0.10  # EEF must be >10cm from target
-    orientation_threshold: 0.5       # rad — D0 vs D1 boundary
     D0:
       min_hold_height: 0.93          # table(0.80) + obj_height(0.08) + clearance(0.05)
       settle_steps: 80               # More settle time for D0 to stabilize orientation
@@ -109,7 +111,6 @@ error_skills:
   # E3: drop_at_wrong_place (D0/D1) — offset or interaction mode
   drop_at_wrong_place:
     target_distance_threshold: 0.10  # EEF must be <10cm from target
-    orientation_threshold: 0.5
     D0:
       min_hold_height: 0.93
       eef_offset_range: [0.05, 0.10]  # Offset away from target (offset mode)
@@ -144,11 +145,9 @@ error_skills:
   # E5: collision_empty (D0/D1)
   collision_empty:
     D0:
-      speed_scale: 1.0
-      max_steps: 30
+      max_steps: 30                   # direct approach to the target object's centre
     D1:
-      speed_scale: 2.0
-      max_steps: 40
+      max_steps: 40                   # overshoot 4-8 cm beyond the centre (in code)
 
   # E6: collision_eef_object (D0/D1)
   collision_eef_object:
@@ -160,19 +159,18 @@ error_skills:
   # E7: collision_self (D0/D1)
   collision_self:
     D0:
-      toward_base_offset: [0.10, 0.25]
+      retract_range: [0.05, 0.10]     # EEF retracted toward the robot base (m), 0-3 cm down
     D1:
-      toward_base_offset: [0.15, 0.25]
-      rotation_offset: [0.2, 0.5]
+      retract_range: [0.08, 0.15]     # larger retraction (m)
+      down_range: [0.03, 0.08]        # plus downward motion (m)
 
   # E8: wrong_object (D0/D1) - multi-object tasks only (graspable objects)
   wrong_object:
     max_dist_to_wrong_object: 0.15
     D0:
-      approach_non_target: true
+      approach_non_target: true       # move to a non-target object and close the gripper
     D1:
-      approach_non_target: true
-      rotation_offset: [0.1, 0.3]
+      approach_non_target: true       # as D0, then lift 5 cm (lift_height default 0.05)
 
   # E9: trajectory_regression (D0/D1)
   trajectory_regression:

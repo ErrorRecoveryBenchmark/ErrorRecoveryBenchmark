@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """
-E5: collision_holding - Collide held object with environment.
+E4: collision_holding - Collide held object with environment.
 
-Degrees: D0 (gentle downward), D1 (aggressive diagonal with rotation)
+Degrees: D0 (EEF down 5-10 cm), D1 (down 8-15 cm and lateral 6-12 cm)
 Phases: lift, transport
 Injection: Move EEF so that the held object strikes environment geometry
            (table edge, walls, fixtures)

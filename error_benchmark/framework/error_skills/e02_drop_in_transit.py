@@ -2,7 +2,10 @@
 """
 E2: drop_in_transit - Drop held object mid-transit, far from target.
 
-Degrees: D0 (orientation preserved), D1 (orientation changed)
+Degrees: commanded injection degree (paper appendix, Table 5):
+  D0: gripper opened, object released with zero lateral/angular velocity and
+      0.15 m/s downward; 80 settle steps
+  D1: gripper opened, object released at 0.8-1.5 m/s downward; 40 settle steps
 Phases: lift, transport
 Injection: Open gripper to drop object when EEF is far from target position
 Recovery: Move to dropped object, re-grasp, resume task
@@ -22,9 +25,9 @@ class DropInTransitSkill(BaseErrorSkill):
     """
     Drop object mid-transit when EEF is far from target (>10cm).
 
-    D0 vs D1 is determined by post-drop orientation change:
-      D0: object orientation change < threshold (lands upright)
-      D1: object orientation change >= threshold (tumbles/tilts)
+    D0 vs D1 is the degree commanded at injection (release velocity and
+    settle steps, see the module docstring), not the post-drop orientation.
+    The post-drop orientation change is only logged in validation details.
     """
 
     @property
@@ -170,10 +173,10 @@ class DropInTransitSkill(BaseErrorSkill):
         degree: str,
     ) -> 'ValidationResult_v5':
         """
-        Verify object dropped and check orientation change for D0/D1 classification.
+        Verify that the object dropped (same check for D0 and D1).
 
-        D0: object fell but orientation change < threshold
-        D1: object fell with orientation change >= threshold
+        The orientation change is recorded in the details for analysis only;
+        it does not decide the degree, which is set at injection.
         """
         from error_benchmark.framework.core import ValidationResult_v5
         from error_benchmark.framework.utils.math_utils import quat_multiply, quat_conjugate

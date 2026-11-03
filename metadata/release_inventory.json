@@ -63,32 +63,14 @@
       },
       "task_subtype_cells": 0,
       "invalid_records": []
-    },
-    {
-      "filename": "recovery_training_success_from_error.tar",
-      "sha256": "a7f8e9f062727d5607fd1d1d4fccd088932943683c34e0e7e3602805260882b8",
-      "size": 561909760,
-      "records": 739,
-      "per_task": {
-        "coffee": 85,
-        "pick_place": 168,
-        "stack": 175,
-        "stack_three": 111,
-        "threading": 32,
-        "three_piece_assembly": 168
-      },
-      "invalid_records": [],
-      "model_xml_with_original_asset_paths": 739,
-      "note": "Recorded model XML retains original asset paths; loaders must normalize paths to the installed pinned packages. No policy rollout reproduced by this structural check."
     }
   ],
   "train_eval_shared_scene_ids": 0,
-  "train_eval_shared_state_fingerprints": 0,
+  "train_eval_shared_state_hashes": 0,
   "corpus_entries": 10598,
-  "separate_recovery_training_entries": 739,
   "repaired_human_records": 2,
   "repair_manifest": "repair_manifest.json",
-  "release_version": "1.1.1",
+  "release_version": "1.2.0",
   "integrated_camera_records": 2,
   "integrated_camera_frames": 880
 }

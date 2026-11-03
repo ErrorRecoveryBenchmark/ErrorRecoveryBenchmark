@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-E6: collision_empty - Collide empty gripper with objects on the table.
+E5: collision_empty - Collide empty gripper with objects on the table.
 
 Degrees: D0 (gentle approach), D1 (aggressive approach with overshoot)
 Phases: pre_reach, reach

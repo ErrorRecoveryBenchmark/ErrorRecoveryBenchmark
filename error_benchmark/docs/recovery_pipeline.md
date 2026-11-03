@@ -9,13 +9,13 @@
 
 This document is the canonical technical reference for RecoverBench's data-generation pipeline. Two stages:
 
-1. **Human recovery demo collection.** From a `post_sim_state` (an error scene's stable post-injection state) and using SpaceMouse teleoperation of a Sawyer arm in MuJoCo + robosuite, an operator recovers and completes the task. Each demo passes two validation gates before inclusion: (a) the canonical task-success criterion (environment `_check_success()` held for 10 consecutive frames), (b) action-replay validation (reload the initial error state, replay recorded actions, confirm task success).
+1. **Human recovery demo collection.** From a `post_sim_state` (an error scene's stable post-injection state) and using SpaceMouse teleoperation of the task's robot arm (Sawyer for pick_place, Panda for the other five tasks) in MuJoCo + robosuite, an operator recovers and completes the task. Each demo passes two validation gates before inclusion: (a) a collection-time success hold (environment `_check_success()` held for `success_hold_frames` = 10 consecutive frames; this is a data-quality check, not the evaluation success rule of [`EVALUATION.md`](../../EVALUATION.md)), (b) action-replay validation (reload the initial error state, replay recorded actions, confirm task success).
 
-2. **MimicGen scene-configuration augmentation, RBG-aware.** Human demos are RBG-segmented into MimicGen-compatible subtask sequences (each Recovery Behavior Group has its own canonical subtask ordering). Within an RBG, demos can be re-targeted to new error scenes of the same subtype via MimicGen scene-configuration warping. Augmentation feasibility is preflighted on N=10 candidate scenes per subtype before bulk generation; only successful augmentations are retained.
+2. **MimicGen scene-configuration augmentation.** Human demos are segmented into MimicGen-compatible subtask sequences. The released corpus uses two-subtask segmentation at the gripper-close event (`pre_grasp`, `post_grasp`); the RBG-aware segmentation described in Section 7 (each Recovery Behavior Group with its own subtask ordering) is an optional mode. Within an RBG, demos can be re-targeted to new error scenes of the same subtype via MimicGen scene-configuration warping. Augmentation feasibility is preflighted on N=10 candidate scenes per subtype before bulk generation; only successful augmentations are retained.
 
-**Why this design?** Naively collecting recovery demos for every (task × subtype) cell would require ~1,440 human demos. The RBG abstraction — errors within the same RBG share recovery motor primitives — reduces this to ~329 human demos (a **77% reduction**), with the remainder filled by augmentation. See [`../../INSIGHTS.md`](../../INSIGHTS.md) Finding 4.
+**Why this design?** Naively collecting recovery demos for every (task × subtype) cell would require ~1,440 human demos. The RBG abstraction — errors within the same RBG share recovery motor primitives — was planned to reduce this to ~329 human demos (a **77% reduction**), with the remainder filled by augmentation. (Design estimate; the released corpus composition is given in the paper and [`../../docs/DATA_FORMAT.md`](../../docs/DATA_FORMAT.md).)
 
-For the user-facing benchmark framing, evaluation protocol, and headline findings, see [`../../README.md`](../../README.md), [`../../EVALUATION.md`](../../EVALUATION.md), and [`../../INSIGHTS.md`](../../INSIGHTS.md).
+For the user-facing benchmark framing and evaluation protocol, see [`../../README.md`](../../README.md) and [`../../EVALUATION.md`](../../EVALUATION.md).
 
 ---
 
@@ -396,7 +396,7 @@ The backfill step adds these fields to demos that store `actions` and `eef_posit
 
 ### 7.1 Segmenter Architecture
 
-`RecoverySegmenter` is **RBG-aware**: it segments each demo with the method for its RBG.
+In its optional **RBG-aware** mode, `RecoverySegmenter` segments each demo with the method for its RBG. (The released corpus was segmented at the gripper-close event into `pre_grasp` / `post_grasp` instead.)
 
 | RBG | Method | Segmentation Logic |
 |-----|------|---------|

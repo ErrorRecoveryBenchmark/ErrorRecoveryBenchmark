@@ -228,6 +228,12 @@ def _robot_from_config(config: dict) -> str:
 
 
 def _scene_fingerprint(task: str, subtype: str, state: np.ndarray) -> str:
+    """SHA-256 state hash of (task, subtype, float64 post_sim_state bytes).
+
+    This is the state hash used for the train/eval split check (no rounding).
+    It is unrelated to the scene JSON's SHA-1 ``env_fingerprint``; the
+    function name is kept for compatibility with existing reports.
+    """
     array = np.asarray(state, dtype="<f8").reshape(-1)
     digest = hashlib.sha256()
     digest.update(task.encode("utf-8"))

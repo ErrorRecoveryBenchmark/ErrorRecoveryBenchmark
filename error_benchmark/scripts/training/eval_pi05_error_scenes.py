@@ -248,9 +248,10 @@ def evaluate_error_scenes(env, env_wrapper, policy, scenes_dir: Path,
             # Verify we're in an error state (optional sanity check)
             already_success = env_wrapper.check_success()
 
-            # Run policy. Success requires 10 consecutive success frames
-            # (EVALUATION.md §1); a single already-success frame is a diagnostic
-            # only and does not by itself count as a recovery.
+            # Run policy. Success rule per EVALUATION.md §1 (default: first
+            # success, SUCCESS_STREAK_FRAMES = 1); the already-success frame
+            # before the policy acts is a diagnostic only and does not by
+            # itself count as a recovery.
             policy.start_episode()
             tracker = ConsecutiveSuccessTracker()
             success = False

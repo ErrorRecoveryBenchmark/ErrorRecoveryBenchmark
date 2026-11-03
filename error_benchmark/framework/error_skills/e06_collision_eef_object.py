@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-E7: collision_eef_object - Collide EEF with a non-target object.
+E6: collision_eef_object - Collide EEF with a non-target object.
 
 Degrees: D0 (gentle collision), D1 (aggressive collision with larger overshoot)
 Phases: reach, pre_grasp, transport

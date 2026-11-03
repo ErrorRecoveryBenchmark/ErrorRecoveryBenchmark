@@ -1,12 +1,11 @@
 #!/usr/bin/env python
 """Generate trajectories from error scenes using MimicGen DataGenerator.
 
-Applies the successful monkey-patch reset approach from generate_success_from_error.py:
+Generates successful recovery trajectories from training error scenes (the
+recovery-policy training data described in the paper). Approach:
 - Patch env.reset() to inject error scene state after normal reset
 - Call DataGenerator.generate() which handles waypoint warping correctly
 - OSC controller is properly initialized via normal reset flow
-
-This approach achieved 70% success rate (168/240 scenes) in previous runs.
 
 Usage:
     python error_benchmark/scripts/augmentation/3c_generate_from_error_scene.py \

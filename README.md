@@ -1,6 +1,6 @@
 # Error Recovery Benchmark
 
-A robotics benchmark for collecting and augmenting **human recovery demonstrations** in MuJoCo-simulated manipulation tasks. A human operator teleoperates a robot arm (Sawyer for pick_place, Panda for the other five tasks) using a SpaceMouse, recovering from injected error states (e.g., dropped objects, misaligned grasps, collisions) and completing the original task.
+RecoverBench is a benchmark for evaluating **error recovery** in robotic manipulation. It provides 1,360 validated post-error scenes over 6 MuJoCo manipulation tasks (robosuite 1.4.1, MuJoCo 2.3.2; Sawyer for pick_place, Panda for the other five tasks), a separately generated training scene pool, and a pipeline for collecting and augmenting recovery demonstrations: a human operator teleoperates the arm with a SpaceMouse from injected error states (e.g., dropped objects, misaligned grasps, collisions) and completes the original task.
 
 ## Overview
 
@@ -8,11 +8,11 @@ The benchmark pipeline has three stages:
 
 1. **Error scene generation** (v5 pipeline) — inject errors into clean trajectories to produce error scenes
 2. **Recovery demo collection** — human teleoperates from error scenes, producing recovery demonstrations
-3. **MimicGen augmentation** — augment human demos via scene-configuration warping, cross-degree, and cross-subtype transfer
+3. **MimicGen augmentation** — augment human demos via MimicGen-style subtask warping to new scene configurations and by replaying the recorded actions from the recorded error state (each augmented trajectory keeps its source task, subtype and degree)
 
 ### Error Taxonomy
 
-12 Error Skills x 2 Degrees (D0/D1) = 24 subtypes, grouped into 5 Recovery Behavior Groups (RBGs):
+12 Error Skills x 2 Degrees (D0/D1) = 24 subtypes, grouped into 5 Recovery Behavior Groups (RBGs). The degree of a scene is the degree commanded at injection, with per-skill D0/D1 ranges (paper appendix, Table 5; `error_benchmark/configs/benchmark_v5.yaml` and `error_benchmark/framework/error_skills/e01`-`e12`). The RBG of a scene follows from its `error_name` through this taxonomy; the data files have no separate RBG field.
 
 | RBG | Recovery Primitive | Error Skills |
 |-----|-------------------|-------------|
@@ -24,7 +24,8 @@ The benchmark pipeline has three stages:
 
 ### Tasks
 
-6 manipulation tasks in total: pick_place, stack, coffee, threading, stack_three, three_piece_assembly
+6 manipulation tasks in total: pick_place, stack, coffee, threading, stack_three, three_piece_assembly.
+The evaluation set covers the full feasible task-subtype grid of 136 cells (coffee and threading cannot have `wrong_object` or `drop_at_wrong_place`) with 10 scenes per cell.
 
 ## Quick Start
 
@@ -81,7 +82,7 @@ export PYTHONPATH="$(pwd):$(pwd)/shared/mimicgen_workspace/robosuite:$(pwd)/shar
 
 ### Download Data
 
-The v1.1.2 release contains five standard data archives (approximately 9.7 GB), with image observations stored directly in demonstration NPZ files. The corpus contains 973 human, 668 generated and 8,957 augmented trajectories (10,598 total). A separate 739-trajectory HDF5 artifact supports the reported recovery-policy experiments. See [data formats](docs/DATA_FORMAT.md) for image alignment and provenance, and [the release guide](docs/RELEASE.md) for reproducibility.
+The v1.2.0 release contains four data archives (approximately 9.2 GB): `eval_data.tar` (1,360 evaluation scenes), `training_scenes.tar` (5,038 training scenes), `training_data.tar` and `recovery_mimicgen_generated.tar`. The recovery corpus has 1,641 collected recovery trajectories and 8,957 augmented trajectories, 10,598 recovery trajectories in total. Evaluation scenes contain no camera images; demonstration images, where present, are 256x256 and stored directly in the NPZ files. Training and evaluation scenes are different scenes: they share no scene ID and no identical stored `post_sim_state` (checked with a SHA-256 state hash). The recovery-policy training data of the paper (successful recovery trajectories generated from training error scenes) is not a separate archive; it can be regenerated with `error_benchmark/scripts/augmentation/3c_generate_from_error_scene.py`. See [data formats](docs/DATA_FORMAT.md) for image alignment and provenance, and [the release guide](docs/RELEASE.md) for reproducibility.
 
 ```bash
 python scripts/download_data.py data
@@ -96,9 +97,14 @@ python scripts/inspect_examples.py
 ```
 
 `setup_env.sh` is only for exported portable collection packages, not this repository.
-The download script does not need the Hugging Face CLI. Pass `--archives eval_data.tar`
-to fetch only the evaluation set. Select seed HDF5 paths in
-`error_benchmark/configs/task_registry.yaml` when regenerating scenes.
+The download script does not need the Hugging Face CLI. It fetches the files from the
+Hugging Face revision tag `v1.2.0`
+(`https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/v1.2.0/<file>`)
+and verifies them against `SHA256SUMS`. Pass `--archives eval_data.tar`
+to fetch only the evaluation set. `--seeds` fetches the upstream MimicGen seed
+demonstrations used for scene generation (the source demonstrations for pick_place,
+the core D0 datasets for the other five tasks) into `data/seed_demos/`; select other
+seed HDF5 paths in `error_benchmark/configs/task_registry.yaml` when regenerating scenes.
 
 ## Usage
 
@@ -153,6 +159,11 @@ MUJOCO_GL=egl CUDA_VISIBLE_DEVICES=0 python \
     error_benchmark/scripts/augmentation/3_mimicgen_recovery_augment.py \
     --task stack --target_per_subtype 100
 
+# Recovery-policy training data: successful recovery trajectories generated
+# from training error scenes with the MimicGen data generator (Linux/EGL)
+MUJOCO_GL=egl python error_benchmark/scripts/augmentation/3c_generate_from_error_scene.py \
+    --task stack --num-workers 48 --max-attempts 10
+
 # Stage 4A: Generate MCM training data
 python error_benchmark/scripts/conversion/4a_generate_mcm_training_data.py \
     --task stack --config error_benchmark/configs/recovery_collection.yaml
@@ -172,13 +183,36 @@ MUJOCO_GL=egl python error_benchmark/scripts/conversion/4c_convert_recovery_to_b
 # BC-RNN baseline training with the paper's configs (error_benchmark/configs/bc_rnn/, 50 epochs)
 bash error_benchmark/scripts/training/train_bc_rnn_baseline.sh stack 0 recovery /path/to/stack_recovery.hdf5
 
-# Pi0.5 LoRA finetuning
-python error_benchmark/scripts/training/train_pi05_merged.py --task stack
+# BC-RNN evaluation on error scenes (+ 50 clean-start rollouts), first-success rule
+python error_benchmark/scripts/training/eval_bc_rnn_error_scenes.py \
+    --task stack --checkpoint <model_epoch_N.pth> --scenes_dir data/error_scenes/stack/scenes \
+    --success-streak-frames 1
 
-# Evaluate on error scenes
-python error_benchmark/scripts/training/eval_pi05_error_scenes.py \
-    --task stack --checkpoint <path_to_checkpoint>
+# Pi0.5 LoRA finetuning from the Pi 0.5 base checkpoint (Linux/Slurm cluster). Both launchers call
+# openpi scripts/train.py with the TrainConfigs pi05_benchmark_<task>_merged_finetune; these configs
+# are local additions to openpi b29f81b6 and are NOT part of this release (see "Vendored Dependencies").
+export PI05_BASE_CKPT=/path/to/openpi-assets/checkpoints/pi05_base/params
+# Pi 0.5 (Nominal FT): the number of training steps comes from the openpi TrainConfig (20,000 in the
+# paper); PI05_TARGET_STEP is only the checkpoint step at which a task is treated as finished (skip/resume).
+PI05_TARGET_STEP=19999 bash error_benchmark/scripts/training/launch_pi05_normal_finetune.sh all
+# Pi 0.5 (Recovery): passes --num-train-steps=$PI05_NUM_TRAIN_STEPS (default 20000) to scripts/train.py
+bash error_benchmark/scripts/training/launch_pi05_error_training_finetune.sh all
+# Data preparation used by launch_pi05_normal_finetune.sh:
+#   python error_benchmark/scripts/training/train_pi05_merged.py {convert-data,compute-norms,train} --tasks stack
+#   python error_benchmark/scripts/training/train_pi05_merged.py {train-status,report}
+
+# Pi0.5 evaluation on error scenes (RSR), first-success rule as in Table 2
+python error_benchmark/scripts/training/eval_pi05_error_scenes_multi.py \
+    --task stack --checkpoint <path_to_checkpoint> --scenes_dir data/error_scenes/stack/scenes \
+    --success-streak-frames 1
+
+# Pi0.5 clean-start evaluation (Normal SR: 50 episodes per task, MimicGen horizons)
+bash error_benchmark/scripts/training/launch_pi05_mimicgen_sr.sh all
 ```
+
+The evaluation protocol (Table 2 of the paper) is defined in [EVALUATION.md](EVALUATION.md).
+The first-success rule (`--success-streak-frames 1`) is the default of all evaluators; `10` selects a stricter
+10-consecutive-frame rule whose results are not comparable to Table 2.
 
 ## Architecture
 
@@ -189,7 +223,7 @@ python error_benchmark/scripts/training/eval_pi05_error_scenes.py \
 - `error_taxonomy_v5.py` — ErrorSkillName enum, ErrorDegree enum, skill definitions
 - `error_skills/` — One module per error skill (e01-e12)
 - `recovery_types.py` — RecoveryDemo, RecoverySubtask, subtype-to-RBG mapping
-- `recovery_segmenter.py` — Segments recovery demos into MimicGen-compatible subtask sequences
+- `recovery_segmenter.py` — Segments recovery demos into MimicGen-compatible subtask sequences (gripper-close split into `pre_grasp`/`post_grasp`, as used for the released corpus; RBG-aware mode optional)
 - `recovery_mimicgen.py` — Bridges recovery demos to MimicGen augmentation
 
 ### Pipeline Modules
@@ -202,11 +236,15 @@ python error_benchmark/scripts/training/eval_pi05_error_scenes.py \
 ### Vendored Dependencies
 
 `shared/mimicgen_workspace/` contains pinned versions of:
-- **robosuite** (commit c848ca84) — MuJoCo-based robot learning framework
-- **mimicgen** — Demonstration augmentation system
-- **robosuite-task-zoo** — Custom task environments
+- **robosuite** 1.4.1 (commit c848ca84, local patch) — MuJoCo-based robot learning framework
+- **mimicgen** v1.0.1 (commit 72bd767c, no local patch) — Demonstration augmentation system
+- **robosuite-task-zoo** (commit 74eab7f8, local patch to the `setup.py` dependency list only) — Custom task environments
 
-See [ROBOSUITE_VERSION_LOCK.txt](ROBOSUITE_VERSION_LOCK.txt) for version pinning details.
+MuJoCo is 2.3.2. Pi 0.5 training and serving use openpi at upstream commit b29f81b6 with local patches
+(not vendored): the local additions include the `pi05_benchmark_<task>_merged_{finetune,inference}` TrainConfigs
+(LoRA ranks 16 / 32, action horizon 10), which are not part of this release.
+The patches are described in [patches/README.md](patches/README.md); see
+[ROBOSUITE_VERSION_LOCK.txt](ROBOSUITE_VERSION_LOCK.txt) for version pinning details.
 
 ## Data Format
 
@@ -214,22 +252,29 @@ See [ROBOSUITE_VERSION_LOCK.txt](ROBOSUITE_VERSION_LOCK.txt) for version pinning
 
 Each error scene contains:
 - `sim_state`: pre-injection MuJoCo state
-- `post_sim_state`: post-injection stable state
+- `post_sim_state`: post-injection state after the skill's injection and 20 further neutral-action settle steps (the evaluation start state)
 - Quaternions in (w,x,y,z) order
-- JSON metadata: error skill, degree, injection frame, dataset path
+- JSON metadata: error skill, degree, injection frame, RNG snapshot, environment fingerprint (`env_fingerprint`, SHA-1 of the model XML plus simulator settings), and the source dataset path recorded at generation time (`dataset.dataset_path`, an internal cluster path whose directory names include cluster account names and an author's home-directory name; provenance only, not needed to load or restore a scene; no teleoperator identity is recorded)
+- `labels.target_object` and `labels.phase_group` are empty for pick_place and stack_three; use `error_spec.target_object`
+- `env_fingerprint.frame_skip` stores `horizon // control_freq` (50), not the number of physics substeps per control step (25)
+- No camera images
 
 ### Recovery Demos (`*.npz`)
 
 The human NPZ format contains the following fields. Augmented files contain actions, states, eef_positions and gripper_states. See [DATA_FORMAT.md](docs/DATA_FORMAT.md).
 - `actions`: robot action sequence (T, action_dim)
 - `states`: full MuJoCo state sequence (T+1, state_dim) for the human NPZ format
-- `camera_images`: optional RGB observations; frame count and resolution vary by recording
+- `camera_images`: optional RGB uint8 observations, 256x256 where present; the frame count varies by recording
 - `eef_positions`: end-effector positions (T+1, 3)
 - `eef_orientations`: optional end-effector orientations (T+1, 4)
-- `gripper_states`: gripper state (T, gripper_dim)
-- `target_poses`: MimicGen-compatible waypoints
+- `gripper_states`: gripper state, one scalar per saved state (T+1,)
+- `target_poses`: optional MimicGen-compatible waypoints (absent in augmented NPZs)
 - `task_name`, `error_name`, `degree`, `scene_id`, `demo_id`: metadata
 - `success`, `replay_passed`, `validation_passed`: quality flags
+
+There is no per-timestep subtask label field (no `recovery_subtypes`). The released
+corpus is segmented at the gripper-close event into `pre_grasp` and `post_grasp`
+subtasks; RBG-aware segmentation (`recovery_segmenter.py`) is an optional tool.
 
 ## Testing
 
@@ -250,7 +295,8 @@ Zijia Tang, Ganlong Zhao, Xingping Chen, Junye Chen, Zihao Mo, Zedi Wang, Guanbi
 Developed by Zijia Tang, Ganlong Zhao, Xingping Chen, Junye Chen, Zihao Mo, Zedi Wang, Guanbin Li.
 Author affiliations are recorded in [CITATION.cff](CITATION.cff). Correspondence: Guanbin Li (liguanbin@mail.sysu.edu.cn); first-author contact: Zijia Tang (zt81@duke.edu). Code and dataset provenance is documented in
 [DATASHEET.md](DATASHEET.md) and [the dataset card](docs/HF_DATASET_CARD.md).
-Report reproducibility problems through the [issue tracker](https://github.com/ErrorRecoveryBenchmark/ErrorRecoveryBenchmark/issues).
+Report reproducibility problems through the [GitHub issue tracker](https://github.com/ErrorRecoveryBenchmark/ErrorRecoveryBenchmark/issues)
+or the [Hugging Face Community tab](https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/discussions) of the dataset; both are maintenance channels.
 
 ## License
 

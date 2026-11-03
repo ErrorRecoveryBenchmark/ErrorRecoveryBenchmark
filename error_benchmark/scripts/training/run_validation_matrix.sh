@@ -28,7 +28,7 @@ OPENPI_PYTHON="${OPENPI_PYTHON:-$CONDA_DIR/envs/openpi05/bin/python}"
 MIMICGEN_PYTHON="${MIMICGEN_PYTHON:-$CONDA_DIR/envs/mimicgen_env/bin/python}"
 
 PI05_SERVE_POLICY="${PI05_SERVE_POLICY:-$PROJECT_DIR/error_benchmark/scripts/training/start_openpi_serve_policy_safe.py}"
-PI05_MIMICGEN_EVAL="${PI05_MIMICGEN_EVAL:-$PROJECT_DIR/Phoenix/evaluation/evaluate_mimicgen.py}"
+PI05_MIMICGEN_EVAL="${PI05_MIMICGEN_EVAL:-$PROJECT_DIR/error_benchmark/scripts/training/eval_mimicgen_clean_start.py}"
 PI05_ERROR_EVAL="${PI05_ERROR_EVAL:-$PROJECT_DIR/error_benchmark/scripts/training/eval_pi05_error_scenes_multi.py}"
 BCRNN_EVAL="${BCRNN_EVAL:-$PROJECT_DIR/error_benchmark/scripts/training/eval_bc_rnn_error_scenes.py}"
 SUMMARY_SCRIPT="${SUMMARY_SCRIPT:-$PROJECT_DIR/error_benchmark/scripts/training/summarize_validation_matrix.py}"

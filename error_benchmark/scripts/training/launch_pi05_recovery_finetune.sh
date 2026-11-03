@@ -3,6 +3,12 @@ set -Eeuo pipefail
 
 # Pi0.5 clean-20k -> recovery-data LoRA finetune.
 #
+# NOT the recipe of the paper's Table 2. Pi 0.5 (Recovery) in the paper is
+# trained from the Pi 0.5 base checkpoint for 20,000 steps on nominal plus
+# recovery data with launch_pi05_error_training_finetune.sh. This script
+# (continue from a nominal checkpoint on recovery data only) is kept as an
+# additional, unreported variant.
+#
 # Usage:
 #   bash error_benchmark/scripts/training/launch_pi05_recovery_finetune.sh status
 #   bash error_benchmark/scripts/training/launch_pi05_recovery_finetune.sh norms

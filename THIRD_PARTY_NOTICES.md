@@ -17,13 +17,13 @@ This file lists which files are not covered by the MIT License, reproduces the l
 | robomimic | installed from upstream, not vendored | MIT (see Section 4) | 4 |
 | MuJoCo 2.3.2 | installed from PyPI, not vendored | Apache 2.0 | 4 |
 
-All other files in this repository, and the data files in the Hugging Face release (error scenes in `eval_data.tar` and `training_scenes.tar`; human, MimicGen-generated and augmented recovery trajectories in `training_data.tar`, `recovery_mimicgen_generated.tar` and `recovery_training_success_from_error.tar`), are released under the MIT License.
+All other files in this repository, and the data files in the Hugging Face release (error scenes in `eval_data.tar` and `training_scenes.tar`; human, MimicGen-generated and augmented recovery trajectories in `training_data.tar` and `recovery_mimicgen_generated.tar`), are released under the MIT License.
 
 ## 2. NVIDIA Source Code License components
 
 ### 2.1 Vendored MimicGen code
 
-`shared/mimicgen_workspace/mimicgen/` is a git submodule of MimicGen (https://github.com/NVlabs/mimicgen); the version used for the reported results is commit `72bd767c` (v1.0.1); the applied patches are listed in `patches/`. It keeps its own `LICENSE` and file headers. MimicGen's code is released under the NVIDIA Source Code License, reproduced in full in Section 2.5. MimicGen is credited by citation in the paper:
+`shared/mimicgen_workspace/mimicgen/` is a git submodule of MimicGen (https://github.com/NVlabs/mimicgen); the version used for the reported results is commit `72bd767c` (v1.0.1), used without local patches. It keeps its own `LICENSE` and file headers. MimicGen's code is released under the NVIDIA Source Code License, reproduced in full in Section 2.5. MimicGen is credited by citation in the paper:
 
 > Ajay Mandlekar, Soroush Nasiriany, Bowen Wen, Iretiayo Akinola, Yashraj Narang, Linxi Fan, Yuke Zhu, Dieter Fox. MimicGen: A Data Generation System for Scalable Robot Learning using Human Demonstrations. 7th Annual Conference on Robot Learning (CoRL), 2023. https://arxiv.org/abs/2310.17596
 
@@ -135,7 +135,7 @@ You may obtain a copy of the License at
 
 ### robosuite-task-zoo (MIT)
 
-`shared/mimicgen_workspace/robosuite-task-zoo/` is a git submodule of robosuite-task-zoo (https://github.com/ARISE-Initiative/robosuite-task-zoo); the version used for the reported results is commit `74eab7f8`. Text of `shared/mimicgen_workspace/robosuite-task-zoo/LICENSE`:
+`shared/mimicgen_workspace/robosuite-task-zoo/` is a git submodule of robosuite-task-zoo (https://github.com/ARISE-Initiative/robosuite-task-zoo); the version used for the reported results is commit `74eab7f8`. The only local change is to the dependency list in its `setup.py`, kept as a patch in `patches/robosuite-task-zoo-74eab7f-recoverbench.patch`; the patched code stays under robosuite-task-zoo's license. Text of `shared/mimicgen_workspace/robosuite-task-zoo/LICENSE`:
 
 ```
 MIT License
@@ -163,8 +163,8 @@ SOFTWARE.
 
 ### robomimic and MuJoCo (not vendored)
 
-robomimic (https://github.com/ARISE-Initiative/robomimic, version 0.3.0 in the reported runs) is used for the BC-RNN baselines and MuJoCo 2.3.2 is the physics engine. Both are installed from upstream and are not redistributed here. The paper's appendix lists robomimic as MIT and MuJoCo as Apache 2.0; consult the upstream repositories for the authoritative license texts. The appendix of the paper also lists the licenses of the other training and evaluation dependencies (openpi and the Pi 0.5 base weights, OpenVLA, NumPy, PyTorch, JAX), which are likewise not redistributed.
+robomimic (https://github.com/ARISE-Initiative/robomimic, version 0.3.0 in the reported runs) is used for the BC-RNN baselines and MuJoCo 2.3.2 is the physics engine. Both are installed from upstream and are not redistributed here. The paper's appendix lists robomimic as MIT and MuJoCo as Apache 2.0; consult the upstream repositories for the authoritative license texts. The appendix of the paper also lists the licenses of the other training and evaluation dependencies (openpi at upstream commit `b29f81b6` with local patches and the Pi 0.5 base weights, OpenVLA, NumPy, PyTorch, JAX), which are likewise not redistributed.
 
 ## 5. Questions
 
-Please report licensing questions or missing attributions through the GitHub issue tracker: https://github.com/ErrorRecoveryBenchmark/ErrorRecoveryBenchmark/issues
+Please report licensing questions or missing attributions through the GitHub issue tracker (https://github.com/ErrorRecoveryBenchmark/ErrorRecoveryBenchmark/issues) or the Hugging Face Community tab (https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/discussions).

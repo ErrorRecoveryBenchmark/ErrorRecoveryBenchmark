@@ -582,7 +582,13 @@ class EnvWrapper:
     # ─── Fingerprint ───
 
     def get_fingerprint(self) -> dict:
-        """Return env_fingerprint (containing xml_hash, versions, control_freq, etc.)"""
+        """Return env_fingerprint (containing xml_hash, versions, control_freq, etc.)
+
+        xml_hash is the SHA-1 of the model XML. Note: 'frame_skip' stores
+        horizon // control_freq (50 for the released scenes), not the number of
+        physics substeps per control step (25). The value is kept as recorded so
+        that fingerprints of the released scenes still match.
+        """
         import robosuite
         import mujoco
         import hashlib

@@ -7,6 +7,11 @@ Takes segmented recovery demos and generates augmented demos by:
   3B: Cross-degree augmentation (D0 → D1 via perturbation)
   3C: Cross-subtype augmentation (within same RBG)
 
+The released augmented corpus (8,957 trajectories) uses scene augmentation
+(subtask warping, 3A) and source replay of the recorded actions; every augmented
+trajectory keeps the task, subtype and degree of its source demonstration, so
+3B/3C were not used for it.
+
 Usage:
     # Augment all collected demos for a task
     python error_benchmark/scripts/augmentation/3_mimicgen_recovery_augment.py \

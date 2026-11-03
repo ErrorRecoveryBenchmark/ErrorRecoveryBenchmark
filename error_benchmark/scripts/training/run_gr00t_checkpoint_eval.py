@@ -60,7 +60,8 @@ def parse_args() -> argparse.Namespace:
         type=int,
         choices=(1, 10),
         default=1,
-        help="Paper-matched Pi0.5 sweep uses 1; current RecoverBench uses 10.",
+        help="1 (default) is the first-success rule of the paper's Table 2; "
+             "10 requires 10 consecutive success frames (stricter).",
     )
     return parser.parse_args()
 

@@ -1,9 +1,12 @@
 {
   "repo": "ErrorRecovery/ErrorRecoveryBenchmark",
-  "previous_revision": "834bcc800d3b95ec194936fca59ed89c0df7456e",
-  "revision": "c4cf11acf5bd9e3c91a13e3b70251a2d1a540cb1",
-  "url": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/commit/c4cf11acf5bd9e3c91a13e3b70251a2d1a540cb1",
-  "version": "1.1.1",
+  "previous_revision": null,
+  "revision": null,
+  "tag": "v1.2.0",
+  "url": null,
+  "version": "1.2.0",
+  "status": "staged locally; previous_revision, revision and url are filled in when v1.2.0 is uploaded",
+  "files_note": "'files' lists the complete contents of the dataset repository at revision tag v1.2.0 (unchanged data archives included); 'deleted' lists files present in v1.1.2 and removed in v1.2.0.",
   "files": [
     "CITATION.cff",
     "DATASHEET.md",
@@ -13,15 +16,21 @@
     "SHA256SUMS",
     "THIRD_PARTY_NOTICES.md",
     "croissant.json",
+    "eval_data.tar",
     "eval_scene_ids.tsv",
     "eval_scenes.csv",
     "excluded_backfill_scene_ids.txt",
     "mimicgen_generated.csv",
     "recovery_demos.csv",
-    "recovery_training.csv",
+    "recovery_mimicgen_generated.tar",
     "release_inventory.json",
     "repair_manifest.json",
     "training_data.tar",
-    "training_scenes.csv"
+    "training_scenes.csv",
+    "training_scenes.tar"
+  ],
+  "deleted": [
+    "recovery_training.csv",
+    "recovery_training_success_from_error.tar"
   ]
 }

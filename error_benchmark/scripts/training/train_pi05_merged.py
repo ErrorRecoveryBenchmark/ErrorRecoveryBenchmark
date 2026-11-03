@@ -13,15 +13,22 @@ Pipeline:
   1. convert-data  — Merge HDF5 d0+d1 → single LeRoBot dataset per task
   2. compute-norms — Normalization statistics
   3. train         — Submit single 6-GPU Slurm job
-  4. eval          — VLA server rollout evaluation
+  4. eval          — legacy; not available in this release (see below)
   5. report        — Results table
 
 Usage (convert-data and compute-norms under openpi05 conda env):
   conda run -n openpi05 python train_pi05_merged.py convert-data [--tasks coffee ...]
   conda run -n openpi05 python train_pi05_merged.py compute-norms [--tasks coffee ...]
-  python train_pi05_merged.py train
-  python train_pi05_merged.py eval [--tasks coffee ...]
+  python train_pi05_merged.py train [--tasks coffee ...]
   python train_pi05_merged.py report
+
+The Pi 0.5 runs of the paper were launched with launch_pi05_normal_finetune.sh
+(Nominal FT) and launch_pi05_error_training_finetune.sh (Recovery), which call
+openpi scripts/train.py directly; launch_pi05_normal_finetune.sh uses this
+script only for data preparation (convert-data, compute-norms). Evaluation uses eval_pi05_error_scenes_multi.py (RSR) and
+launch_pi05_mimicgen_sr.sh / eval_mimicgen_clean_start.py (Normal SR); see
+EVALUATION.md. The `eval` subcommand depended on scripts that are not part of
+this release and now exits with a pointer to those evaluators.
 """
 
 import argparse
@@ -419,7 +426,18 @@ def cmd_train_status(args):
 # ═══════════════════════════════════════════════════════════════
 
 def cmd_eval(args):
-    """Run VLA evaluation for trained merged models."""
+    """Legacy VLA evaluation; not available in this release.
+
+    The original implementation called scripts/start_vla_server.py and
+    scripts/1c_generate_from_policy.py with configs/benchmark_v4.yaml, none of
+    which ship with RecoverBench. Use the released evaluators instead.
+    """
+    sys.exit(
+        "train_pi05_merged.py eval is not available in this release. Use "
+        "error_benchmark/scripts/training/eval_pi05_error_scenes_multi.py (RSR) "
+        "and error_benchmark/scripts/training/launch_pi05_mimicgen_sr.sh "
+        "(Normal SR); see EVALUATION.md."
+    )
     tasks = resolve_tasks(args)
     port = args.port
     num_rollouts = args.num_rollouts
@@ -627,7 +645,7 @@ def main():
     subparsers.add_parser("train-status", help="Check training job status")
 
     # eval
-    p_eval = subparsers.add_parser("eval", help="Run VLA evaluation")
+    p_eval = subparsers.add_parser("eval", help="Legacy; not available in this release (see EVALUATION.md)")
     p_eval.add_argument("--tasks", nargs="+", default=None)
     p_eval.add_argument("--port", type=int, default=5555)
     p_eval.add_argument("--num-rollouts", type=int, default=50)

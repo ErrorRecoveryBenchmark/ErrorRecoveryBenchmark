@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-E12: grasp_wrong_pose - Rotate EEF significantly then close gripper.
+E11: grasp_wrong_pose - Rotate EEF significantly then close gripper.
 
 Degrees: D0 (small rotation), D1 (large rotation)
 Phases: pre_grasp, grasp
@@ -8,7 +8,7 @@ Injection: Apply large rotation to EEF orientation, then close gripper
 Recovery: Detect bad orientation, open gripper, correct rotation, re-grasp
 
 This is a rotation-only variant of grasp misalignment (E1).
-While E1-D1 uses moderate rotation, E10 uses significantly larger
+While E1-D1 uses moderate rotation, E11 uses significantly larger
 rotations that make the grasp clearly wrong-oriented.
 """
 

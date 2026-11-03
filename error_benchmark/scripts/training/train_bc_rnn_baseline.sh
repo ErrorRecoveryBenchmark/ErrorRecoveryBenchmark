@@ -7,8 +7,16 @@
 #   bash train_bc_rnn_baseline.sh <task> <gpu_id> [nominal|recovery] [dataset.hdf5]
 #   e.g.  bash train_bc_rnn_baseline.sh stack 0 recovery datasets/bc_rnn/stack_recovery.hdf5
 #
-# nominal: MimicGen nominal demonstrations; recovery: the same data plus the task's
-# trajectories from recovery_training_success_from_error.tar (EVALUATION.md, "Training").
+# nominal: MimicGen nominal demonstrations; recovery: the same data plus successful
+# recovery trajectories generated from training error scenes (paper Sec. 5.1 and
+# Appendix A). These trajectories can be regenerated with
+# error_benchmark/scripts/augmentation/3c_generate_from_error_scene.py, which writes NPZ
+# files (outputs/recovery/mimicgen_generated/<task>/<subtype>/mg_*.npz), not an HDF5.
+# For the recovery arm, pass as [dataset.hdf5] a robomimic HDF5 built from those
+# trajectories and merged with the nominal demonstrations. The conversion step
+# (error_benchmark/scripts/conversion/4c_convert_recovery_to_bc_rnn_hdf5.py converts
+# recovery NPZs to robomimic HDF5; it reads outputs/recovery/demos/<task>/ and does not
+# merge with the nominal data) and the merge are not automated by this script.
 
 set -euo pipefail
 

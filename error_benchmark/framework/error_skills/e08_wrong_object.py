@@ -1,8 +1,9 @@
 #!/usr/bin/env python
 """
-E9: wrong_object - Redirect EEF to a non-target object and attempt grasp.
+E8: wrong_object - Redirect EEF to a non-target object and attempt grasp.
 
-Degrees: D0, D1
+Degrees: D0 (move to a non-target object and close the gripper),
+         D1 (as D0, then lift 5 cm)
 Phases: reach, pre_grasp, grasp
 Injection: Divert EEF to a non-target object and close gripper
 Recovery: Detect wrong object grasped, release, redirect to correct target

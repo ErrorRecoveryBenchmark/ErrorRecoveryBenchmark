@@ -2,7 +2,10 @@
 """
 E3: drop_at_wrong_place - Drop object at wrong location near target.
 
-Degrees: D0 (small offset), D1 (large offset)
+Degrees: commanded injection degree (paper appendix, Table 5):
+  D0: offset mode EEF offset magnitude up to m, m in [5, 10] cm
+  D1: offset mode m in [10, 15] cm; interaction mode is the same for D0 and D1
+  The post-drop orientation change is only logged; it does not set the degree.
 Phases: transport, place
 
 Two injection modes (chosen automatically based on scene context):

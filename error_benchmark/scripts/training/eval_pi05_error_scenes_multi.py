@@ -46,8 +46,9 @@ from error_benchmark.scripts.training.eval_pi05_error_scenes import (
 )
 from error_benchmark.scripts.training.success_tracker import (
     ConsecutiveSuccessTracker,
-    SUCCESS_CRITERION_NAME,
+    SUCCESS_STREAK_CHOICES,
     SUCCESS_STREAK_FRAMES,
+    success_criterion_name,
 )
 from error_benchmark.scripts.training.eval_metrics import rbg_of
 
@@ -366,7 +367,8 @@ def evaluate_one_scene(
         already_success = bool(env_wrapper.check_success())
 
         policy.start_episode()
-        # Success requires 10 consecutive success frames (EVALUATION.md §1);
+        # Success rule per EVALUATION.md §1: first success by default
+        # (success_streak_frames=1), or N consecutive success frames.
         # already_success is a one-frame diagnostic, not a recovery by itself.
         tracker = ConsecutiveSuccessTracker(n=success_streak_frames)
         success = False
@@ -900,9 +902,11 @@ def parse_args():
     parser.add_argument(
         "--success-streak-frames",
         type=int,
-        choices=(1, SUCCESS_STREAK_FRAMES),
+        choices=SUCCESS_STREAK_CHOICES,
         default=SUCCESS_STREAK_FRAMES,
-        help="1 reproduces the paper Pi0.5 sweep; 10 uses the current protocol.",
+        help="1 (default) is the first-success rule used for Table 2 of the paper; "
+             "10 requires 10 consecutive success frames (stricter, not comparable "
+             "to Table 2).",
     )
     parser.add_argument(
         "--external_server",
@@ -1045,11 +1049,7 @@ def main() -> None:
             "checkpoint_step": int(checkpoint_step) if checkpoint_step.isdigit() else checkpoint_step,
             "timestamp": datetime.now().isoformat(),
             "max_steps": args.max_steps,
-            "success_criterion": (
-                "single_frame"
-                if args.success_streak_frames == 1
-                else SUCCESS_CRITERION_NAME
-            ),
+            "success_criterion": success_criterion_name(args.success_streak_frames),
             "success_streak_frames": args.success_streak_frames,
             "gpu": gpu_id,
             "port": port,

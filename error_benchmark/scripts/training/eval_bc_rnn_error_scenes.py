@@ -1,8 +1,15 @@
 #!/usr/bin/env python
 """
-Evaluate the mixed-2000 BC-RNN baseline on:
-  1. Clean rollouts via robomimic.scripts.run_trained_agent
-  2. M12 validation set error scenes (outputs/v5/{task}/scenes)
+Evaluate a BC-RNN checkpoint on:
+  1. Clean-start rollouts (unified EnvWrapper loop by default, or the legacy
+     robomimic.scripts.run_trained_agent path with --clean_method robomimic)
+  2. Error scenes (outputs/v5/{task}/scenes, or --scenes_dir)
+
+Error-scene rollouts follow EVALUATION.md / Table 2 of the paper: reset to the
+stored post_sim_state, one neutral action to obtain the first observation (not
+counted), at most --max_steps (500) environment steps, one rollout per scene.
+--success-streak-frames 1 (default) is the paper's first-success rule; 10 is a
+stricter opt-in rule (10 consecutive success frames).
 
 Each task has one checkpoint dir bc_rnn_{task}_mixed_2000/.../models/
 and we always pick the highest-epoch model_epoch_*.pth.
@@ -56,8 +63,9 @@ PYTHONPATH_IMPORT_ROOTS = [
 
 from error_benchmark.scripts.training.success_tracker import (
     ConsecutiveSuccessTracker,
-    SUCCESS_CRITERION_NAME,
+    SUCCESS_STREAK_CHOICES,
     SUCCESS_STREAK_FRAMES,
+    success_criterion_name,
 )
 from error_benchmark.scripts.training.eval_metrics import rbg_of
 
@@ -382,21 +390,23 @@ def evaluate_clean_rollouts_robomimic(checkpoint_path: Path, num_rollouts: int =
 
 
 def evaluate_clean_rollouts(env, env_wrapper, policy, num_rollouts: int = 50,
-                            max_steps: int = 500) -> dict:
+                            max_steps: int = 500,
+                            success_streak_frames: int = SUCCESS_STREAK_FRAMES) -> dict:
     """Clean rollouts from the standard initial-state distribution, scored with the
-    same 10-consecutive-frame criterion as error-scene RSR (EVALUATION.md §1/§3).
+    same success rule as the error-scene rollouts (EVALUATION.md §1).
 
-    This is the protocol-compliant CSR path: it replaces robomimic's
-    run_trained_agent so CSR and RSR share one identical success criterion.
+    This replaces robomimic's run_trained_agent so clean-start and error-scene
+    rollouts share one identical success criterion.
     """
-    logger.info(f"Running {num_rollouts} clean rollouts (unified 10-frame criterion)...")
+    logger.info(f"Running {num_rollouts} clean rollouts "
+                f"({success_criterion_name(success_streak_frames)})...")
     results = []
     successes = 0
 
     for i in range(num_rollouts):
         obs = env.reset()
         policy.start_episode()
-        tracker = ConsecutiveSuccessTracker()
+        tracker = ConsecutiveSuccessTracker(n=success_streak_frames)
         success = False
         steps_taken = 0
 
@@ -419,7 +429,8 @@ def evaluate_clean_rollouts(env, env_wrapper, policy, num_rollouts: int = 50,
         "sr": sr,
         "total": num_rollouts,
         "successes": successes,
-        "success_criterion": SUCCESS_CRITERION_NAME,
+        "success_criterion": success_criterion_name(success_streak_frames),
+        "success_streak_frames": success_streak_frames,
         "parse_method": "unified_envwrapper_loop",
         "per_rollout": results,
     }
@@ -431,6 +442,7 @@ def evaluate_clean_rollouts(env, env_wrapper, policy, num_rollouts: int = 50,
 
 def evaluate_error_scenes(env, env_wrapper, policy, scenes_dir: Path,
                           task_name: str, max_steps: int = 500,
+                          success_streak_frames: int = SUCCESS_STREAK_FRAMES,
                           scenes_limit: int = 0,
                           scenes_seed: int = 0,
                           eval_manifest_ids=None) -> dict:
@@ -523,9 +535,10 @@ def evaluate_error_scenes(env, env_wrapper, policy, scenes_dir: Path,
 
             already_success = env_wrapper.check_success()
             policy.start_episode()
-            # Success requires 10 consecutive success frames (EVALUATION.md §1);
+            # Success rule per EVALUATION.md §1: first success by default
+            # (success_streak_frames=1), or N consecutive success frames.
             # already_success is a one-frame diagnostic only.
-            tracker = ConsecutiveSuccessTracker()
+            tracker = ConsecutiveSuccessTracker(n=success_streak_frames)
             success = False
             steps_taken = 0
 
@@ -609,8 +622,18 @@ def main():
     parser.add_argument("--skip_error", action="store_true")
     parser.add_argument(
         "--clean_method", choices=["unified", "robomimic"], default="unified",
-        help="CSR via the unified 10-frame EnvWrapper loop (protocol, default) "
-             "or the legacy robomimic run_trained_agent (different criterion).",
+        help="Clean-start rollouts via the unified EnvWrapper loop (same success "
+             "rule as the error scenes, default) or the legacy robomimic "
+             "run_trained_agent (different criterion).",
+    )
+    parser.add_argument(
+        "--success-streak-frames",
+        type=int,
+        choices=SUCCESS_STREAK_CHOICES,
+        default=SUCCESS_STREAK_FRAMES,
+        help="1 (default) is the first-success rule used for Table 2 of the paper; "
+             "10 requires 10 consecutive success frames (stricter, not comparable "
+             "to Table 2).",
     )
     parser.add_argument("--scenes_dir", type=str, default=None,
                         help="Override the per-task scenes directory")
@@ -667,8 +690,8 @@ def main():
         "checkpoint_epoch": checkpoint_epoch,
         "timestamp": datetime.now().isoformat(),
         "max_steps": args.max_steps,
-        "success_criterion": SUCCESS_CRITERION_NAME,
-        "success_streak_frames": SUCCESS_STREAK_FRAMES,
+        "success_criterion": success_criterion_name(args.success_streak_frames),
+        "success_streak_frames": args.success_streak_frames,
         "clean_method": args.clean_method,
         "gpu": gpu_id,
         "scenes_limit": args.scenes_limit,
@@ -686,7 +709,7 @@ def main():
                 f"Scene path is not a directory for task {task_key}: {scenes_dir}"
             )
 
-    # Build the robosuite env + BC-RNN policy once; the unified clean CSR loop and
+    # Build the robosuite env + BC-RNN policy once; the unified clean-start loop and
     # the error-scene RSR loop share them so both use the same success criterion.
     need_env = (not args.skip_error) or (not args.skip_clean and args.clean_method == "unified")
     env = None
@@ -709,7 +732,7 @@ def main():
         policy = RobomimicPolicyAdapter(ckpt_path=str(checkpoint_path), device="cuda:0")
 
     try:
-        # Clean rollout evaluation (CSR)
+        # Clean-start rollout evaluation (Normal SR)
         if not args.skip_clean:
             logger.info(f"\n{'='*60}")
             logger.info(f"Clean Rollout Evaluation ({args.clean_method})")
@@ -718,14 +741,15 @@ def main():
                 clean_results = evaluate_clean_rollouts_robomimic(
                     checkpoint_path, args.num_clean, horizon=args.max_steps
                 )
-                # The legacy path uses robomimic's own success criterion, NOT the
-                # 10-consecutive-frame rule; record that inside the clean section so
-                # CSR is not mis-described by the top-level success_criterion field.
+                # The legacy path uses robomimic's own success criterion, not the
+                # --success-streak-frames rule; record that inside the clean section so
+                # it is not mis-described by the top-level success_criterion field.
                 clean_results.setdefault("success_criterion", "robomimic_run_trained_agent")
             else:
                 clean_results = evaluate_clean_rollouts(
                     env, env_wrapper, policy,
                     num_rollouts=args.num_clean, max_steps=args.max_steps,
+                    success_streak_frames=args.success_streak_frames,
                 )
             combined_results["clean_rollouts"] = clean_results
 
@@ -747,6 +771,7 @@ def main():
             error_results = evaluate_error_scenes(
                 env, env_wrapper, policy, scenes_dir, task_key,
                 max_steps=args.max_steps,
+                success_streak_frames=args.success_streak_frames,
                 scenes_limit=args.scenes_limit,
                 scenes_seed=args.scenes_seed,
                 eval_manifest_ids=eval_manifest_ids,

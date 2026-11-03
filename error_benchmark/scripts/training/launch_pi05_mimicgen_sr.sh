@@ -4,8 +4,10 @@ set -Eeuo pipefail
 # Pi0.5 Normal SR using the MimicGen evaluation protocol.
 #
 # This is different from eval_pi05_error_scenes.py --skip_error:
-# it runs Phoenix/evaluation/evaluate_mimicgen.py directly on MimicGen
-# environments and reports success_rate/successes/episodes.
+# it runs eval_mimicgen_clean_start.py (the Normal SR evaluator) directly on
+# the D0 MimicGen environments (50 episodes per task, MimicGen per-task
+# horizons, first-success) and reports success_rate/successes/episodes.
+# Set MIMICGEN_EVAL_SCRIPT to use a different copy of the evaluator.
 #
 # Usage:
 #   bash error_benchmark/scripts/training/launch_pi05_mimicgen_sr.sh status
@@ -20,7 +22,7 @@ OPENPI_DIR="${OPENPI_DIR:-${BENCHMARK_ROOT}/shared_deps/openpi}"
 CONDA_DIR="${CONDA_DIR:-${CONDA_BASE}}"
 OPENPI_PYTHON="${OPENPI_PYTHON:-$CONDA_DIR/envs/openpi05/bin/python}"
 MIMICGEN_PYTHON="${MIMICGEN_PYTHON:-$CONDA_DIR/envs/mimicgen_env/bin/python}"
-EVAL_SCRIPT="${MIMICGEN_EVAL_SCRIPT:-$PROJECT_DIR/Phoenix/evaluation/evaluate_mimicgen.py}"
+EVAL_SCRIPT="${MIMICGEN_EVAL_SCRIPT:-$PROJECT_DIR/error_benchmark/scripts/training/eval_mimicgen_clean_start.py}"
 OPENPI_SERVE_POLICY="${OPENPI_SERVE_POLICY:-$PROJECT_DIR/error_benchmark/scripts/training/start_openpi_serve_policy_safe.py}"
 
 OUTPUT_DIR="${OUTPUT_DIR:-$PROJECT_DIR/error_benchmark/outputs/pi05_mimicgen_sr}"

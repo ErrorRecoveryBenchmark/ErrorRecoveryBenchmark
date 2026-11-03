@@ -50,10 +50,10 @@
   "@type": "sc:Dataset",
   "conformsTo": "http://mlcommons.org/croissant/1.0",
   "name": "RecoverBench",
-  "description": "RecoverBench: 1,360 evaluation scenes, 5,038 training scenes and 10,598 recovery trajectories (973 human, 668 generated, 8,957 augmented). A separate 739-trajectory HDF5 artifact supports recovery-policy training. Image observations are stored in demonstration NPZ files with alignment and rendering provenance.",
+  "description": "RecoverBench: 1,360 evaluation scenes (10 per task-subtype cell for all 136 feasible cells), 5,038 training scenes and a recovery corpus of 10,598 recovery trajectories in total (1,641 collected recovery trajectories and 8,957 trajectories augmented from human demonstrations). The release has four archives: eval_data.tar, training_scenes.tar, training_data.tar and recovery_mimicgen_generated.tar. Evaluation restores the stored post_sim_state, takes one neutral action to obtain the first observation (not counted), runs at most 500 environment steps and counts a scene as recovered as soon as the task-success predicate first holds (first-success rule), with one rollout per scene. Recovery-policy training data (successful recovery trajectories generated from training error scenes) can be regenerated with error_benchmark/scripts/augmentation/3c_generate_from_error_scene.py in the code repository. Camera images (256x256) are stored in demonstration NPZ files where present, with alignment and rendering provenance; evaluation scenes contain no images.",
   "url": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark",
   "license": "https://opensource.org/licenses/MIT",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "keywords": [
     "robotics",
     "manipulation",
@@ -153,7 +153,7 @@
       "@type": "cr:FileObject",
       "@id": "eval_data.tar",
       "name": "eval_data.tar",
-      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/main/eval_data.tar",
+      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/v1.2.0/eval_data.tar",
       "encodingFormat": "application/x-tar",
       "contentSize": "26173440 B",
       "sha256": "0c2e732286d623a4f437b55996a78f3e3c0d6260d093c839d2524dd65d2182b0"
@@ -162,7 +162,7 @@
       "@type": "cr:FileObject",
       "@id": "training_scenes.tar",
       "name": "training_scenes.tar",
-      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/main/training_scenes.tar",
+      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/v1.2.0/training_scenes.tar",
       "encodingFormat": "application/x-tar",
       "contentSize": "99297280 B",
       "sha256": "ddac00ac207f02d6360fb8990ad9c22cc182c0d8b8e88f196859803c80b61740"
@@ -171,7 +171,7 @@
       "@type": "cr:FileObject",
       "@id": "training_data.tar",
       "name": "training_data.tar",
-      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/main/training_data.tar",
+      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/v1.2.0/training_data.tar",
       "encodingFormat": "application/x-tar",
       "contentSize": "8908974080 B",
       "sha256": "0f85d555232a90d1a19fb7231453349a549c1532faaad953787ca94928eba590"
@@ -180,25 +180,16 @@
       "@type": "cr:FileObject",
       "@id": "recovery_mimicgen_generated.tar",
       "name": "recovery_mimicgen_generated.tar",
-      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/main/recovery_mimicgen_generated.tar",
+      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/v1.2.0/recovery_mimicgen_generated.tar",
       "encodingFormat": "application/x-tar",
       "contentSize": "126136320 B",
       "sha256": "9f212d9b4c846578050a46d8cbb0e9c3cb9c880487a5b928c71ed58317fc6268"
     },
     {
       "@type": "cr:FileObject",
-      "@id": "recovery_training_success_from_error.tar",
-      "name": "recovery_training_success_from_error.tar",
-      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/main/recovery_training_success_from_error.tar",
-      "encodingFormat": "application/x-tar",
-      "contentSize": "561909760 B",
-      "sha256": "a7f8e9f062727d5607fd1d1d4fccd088932943683c34e0e7e3602805260882b8"
-    },
-    {
-      "@type": "cr:FileObject",
       "@id": "eval_scenes-index",
       "name": "eval_scenes.csv",
-      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/main/eval_scenes.csv",
+      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/v1.2.0/eval_scenes.csv",
       "encodingFormat": "text/csv",
       "sha256": "7e63bea4bbc179d460980adbb654f774a8463db2fbd17b6135e2baef416b316b"
     },
@@ -206,7 +197,7 @@
       "@type": "cr:FileObject",
       "@id": "training_scenes-index",
       "name": "training_scenes.csv",
-      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/main/training_scenes.csv",
+      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/v1.2.0/training_scenes.csv",
       "encodingFormat": "text/csv",
       "sha256": "aac0dc8a3006f1169707f9caaa91f761c106093debd987cc4a1c651ae28dc869"
     },
@@ -214,7 +205,7 @@
       "@type": "cr:FileObject",
       "@id": "recovery_demos-index",
       "name": "recovery_demos.csv",
-      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/main/recovery_demos.csv",
+      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/v1.2.0/recovery_demos.csv",
       "encodingFormat": "text/csv",
       "sha256": "1186b95296f55ab252bad21cb38c15bf10b2b045a0f8b55e7b003db9634513db"
     },
@@ -222,23 +213,15 @@
       "@type": "cr:FileObject",
       "@id": "mimicgen_generated-index",
       "name": "mimicgen_generated.csv",
-      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/main/mimicgen_generated.csv",
+      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/v1.2.0/mimicgen_generated.csv",
       "encodingFormat": "text/csv",
       "sha256": "59ee2395ba39cf0cbc1f651ffbc9a07d6ab5c25c87b6235140e4436b757833a5"
     },
     {
       "@type": "cr:FileObject",
-      "@id": "recovery_training-index",
-      "name": "recovery_training.csv",
-      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/main/recovery_training.csv",
-      "encodingFormat": "text/csv",
-      "sha256": "fd0abe64fb24b8e5d1559546d931fc7e861915fec521a0b9d4da16861d9bcf95"
-    },
-    {
-      "@type": "cr:FileObject",
       "@id": "repair_manifest.json",
       "name": "repair_manifest.json",
-      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/main/repair_manifest.json",
+      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/v1.2.0/repair_manifest.json",
       "encodingFormat": "application/json",
       "sha256": "7f066202e9a8c6b53084d6c54a04ae90ded127867e12368dd940e6e2564bd744"
     },
@@ -246,7 +229,7 @@
       "@type": "cr:FileObject",
       "@id": "eval_scene_ids.tsv",
       "name": "eval_scene_ids.tsv",
-      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/main/eval_scene_ids.tsv",
+      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/v1.2.0/eval_scene_ids.tsv",
       "encodingFormat": "text/plain",
       "sha256": "58942027c1653d3826f83a3c2cd77c2fac4facd4c93a6906c81e2cfb9bc5fe4f"
     },
@@ -254,7 +237,7 @@
       "@type": "cr:FileObject",
       "@id": "excluded_backfill_scene_ids.txt",
       "name": "excluded_backfill_scene_ids.txt",
-      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/main/excluded_backfill_scene_ids.txt",
+      "contentUrl": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/v1.2.0/excluded_backfill_scene_ids.txt",
       "encodingFormat": "text/plain",
       "sha256": "808e91ed8d8054973b3db80ef5320d14ccb8dbf70d33ef6c50e59cf404d56438"
     }
@@ -264,7 +247,7 @@
       "@type": "cr:RecordSet",
       "@id": "eval_scenes",
       "name": "eval_scenes",
-      "description": "Index of eval_data.tar:one row per NPZ or HDF5 demo group. Load arrays separately with NumPy/h5py. Empty fields mean absent metadata.",
+      "description": "Index of eval_data.tar: one row per NPZ file. Load arrays separately with NumPy. Empty fields mean absent metadata.",
       "field": [
         {
           "@type": "cr:Field",
@@ -407,7 +390,7 @@
       "@type": "cr:RecordSet",
       "@id": "training_scenes",
       "name": "training_scenes",
-      "description": "Index of training_scenes.tar:one row per NPZ or HDF5 demo group. Load arrays separately with NumPy/h5py. Empty fields mean absent metadata.",
+      "description": "Index of training_scenes.tar: one row per NPZ file. Load arrays separately with NumPy. Empty fields mean absent metadata.",
       "field": [
         {
           "@type": "cr:Field",
@@ -550,7 +533,7 @@
       "@type": "cr:RecordSet",
       "@id": "recovery_demos",
       "name": "recovery_demos",
-      "description": "Index of training_data.tar:one row per NPZ or HDF5 demo group. Load arrays separately with NumPy/h5py. Empty fields mean absent metadata.",
+      "description": "Index of training_data.tar: one row per NPZ file. Load arrays separately with NumPy. Empty fields mean absent metadata.",
       "field": [
         {
           "@type": "cr:Field",
@@ -693,7 +676,7 @@
       "@type": "cr:RecordSet",
       "@id": "mimicgen_generated",
       "name": "mimicgen_generated",
-      "description": "Index of recovery_mimicgen_generated.tar:one row per NPZ or HDF5 demo group. Load arrays separately with NumPy/h5py. Empty fields mean absent metadata.",
+      "description": "Index of recovery_mimicgen_generated.tar: one row per NPZ file. Load arrays separately with NumPy. Empty fields mean absent metadata.",
       "field": [
         {
           "@type": "cr:Field",
@@ -831,100 +814,17 @@
           }
         }
       ]
-    },
-    {
-      "@type": "cr:RecordSet",
-      "@id": "recovery_training",
-      "name": "recovery_training",
-      "description": "Index of recovery_training_success_from_error.tar:one row per NPZ or HDF5 demo group. Load arrays separately with NumPy/h5py. Empty fields mean absent metadata.",
-      "field": [
-        {
-          "@type": "cr:Field",
-          "@id": "recovery_training/archive_member",
-          "name": "archive_member",
-          "description": "archive member",
-          "dataType": "sc:Text",
-          "source": {
-            "fileObject": {
-              "@id": "recovery_training-index"
-            },
-            "extract": {
-              "column": "archive_member"
-            }
-          }
-        },
-        {
-          "@type": "cr:Field",
-          "@id": "recovery_training/task_name",
-          "name": "task_name",
-          "description": "task name",
-          "dataType": "sc:Text",
-          "source": {
-            "fileObject": {
-              "@id": "recovery_training-index"
-            },
-            "extract": {
-              "column": "task_name"
-            }
-          }
-        },
-        {
-          "@type": "cr:Field",
-          "@id": "recovery_training/demo_id",
-          "name": "demo_id",
-          "description": "demo id",
-          "dataType": "sc:Text",
-          "source": {
-            "fileObject": {
-              "@id": "recovery_training-index"
-            },
-            "extract": {
-              "column": "demo_id"
-            }
-          }
-        },
-        {
-          "@type": "cr:Field",
-          "@id": "recovery_training/num_steps",
-          "name": "num_steps",
-          "description": "num steps",
-          "dataType": "sc:Text",
-          "source": {
-            "fileObject": {
-              "@id": "recovery_training-index"
-            },
-            "extract": {
-              "column": "num_steps"
-            }
-          }
-        },
-        {
-          "@type": "cr:Field",
-          "@id": "recovery_training/read_error",
-          "name": "read_error",
-          "description": "read error",
-          "dataType": "sc:Text",
-          "source": {
-            "fileObject": {
-              "@id": "recovery_training-index"
-            },
-            "extract": {
-              "column": "read_error"
-            }
-          }
-        }
-      ]
     }
   ],
-  "dateModified": "2026-10-26",
+  "dateModified": "2026-11-03",
   "isLiveDataset": false,
-  "rai:dataCollection": "All data is generated in MuJoCo physics simulation using the robosuite framework (version-locked: robosuite 1.4.1 @ c848ca84, mujoco 2.3.2). Error scenes are created by programmatic injection of 12 error types into clean manipulation trajectories, with per-scene environment fingerprints and RNG states for exact restoration of the post-error state. Recovery demonstrations are collected via human teleoperation with a SpaceMouse 3D input device; augmented demonstrations are generated with MimicGen-style trajectory adaptation and checked for task success at generation time. Human operators are members of the author team. The released observations depict simulated scenes.",
-  "rai:personalSensitiveInformation": "No human imagery, speech, demographic annotations, or operator identities are collected as dataset features.",
-  "rai:dataBiases": "The benchmark uses mixed robot embodiments (Sawyer for pick_place, Franka Panda for the other five tasks) in tabletop manipulation settings. Error injection parameters are hand-designed based on common failure modes observed in robotic manipulation. Human recovery demonstrations reflect the strategies of a small group of operators.",
-  "rai:dataLimitations": "Simulation-only tabletop tasks (Sawyer and Panda, six tasks, injected errors); coverage varies by task and subtype. Normalize HDF5 model XML with edit_model_xml before replay.",
-  "rai:dataUseCases": "Evaluation of recovery after injected manipulation errors paired with clean-start success, error-type analysis, and recovery-policy training. Construct: completion of the original simulated task after a controlled execution error. Real-robot use requires sim-to-real validation.",
-  "rai:dataSocialImpact": "Supports transparent, reproducible evaluation of robot failure recovery. Report clean and recovery scores together.",
-  "rai:dataReleaseMaintenancePlan": "Maintained by the authors through versioned Hugging Face revisions and the GitHub issue tracker; SHA256SUMS identifies each version.",
+  "rai:dataCollection": "All data are generated in MuJoCo 2.3.2 simulation with robosuite 1.4.1 @ c848ca84 (local patch), following MimicGen task environments (Sawyer for pick_place, Panda for the other five tasks). Error scenes are created by injecting 12 Error Skills (24 subtypes, commanded degrees D0/D1) into clean MimicGen source demonstrations, followed by 20 further neutral-action settle steps and skill-specific validation. Each scene stores the pre-injection sim_state and the settled post-injection post_sim_state, with JSON metadata (RNG state, environment fingerprint, labels); evaluation restores post_sim_state directly. Recovery demonstrations were teleoperated by the authors with a SpaceMouse from training-pool error scenes; generated trajectories were produced with the MimicGen data generator from training error scenes, and augmented trajectories by MimicGen-style subtask warping or by replaying the recorded actions from the recorded error state, kept when the task succeeds. The released observations depict simulated scenes.",
+  "rai:personalSensitiveInformation": "None. The demonstrations were teleoperated by the authors and no operator identity is recorded. Scene JSON metadata keep the recorded generation-time source path of the clean demonstration file (dataset.dataset_path), an internal cluster path whose directory names include cluster account names and an author's home-directory name; it is provenance only and is not needed to load or restore a scene.",
+  "rai:dataBiases": "The error distribution follows the taxonomy, the commanded D0/D1 ranges and the quota scheduler, not natural failure frequencies. Human demonstrations come from a small group of operators (the authors) and reflect their teleoperation style. Two arms are used (Sawyer for pick_place, Panda for the other five tasks).",
+  "rai:dataLimitations": "Simulation-only (MuJoCo 2.3.2, robosuite 1.4.1) with six tasks, two arms and 12 injected error types. Evaluation and training scenes are different scenes (no shared scene ID and no identical stored post_sim_state, checked with a SHA-256 state hash) generated from a shared pool of clean source demonstrations, and the reported evaluation uses one rollout per scene.",
+  "rai:dataUseCases": "Intended for evaluating and comparing how manipulation policies recover from standardized, reproducible post-error simulator states, and for training and analysing recovery behaviour with the recovery corpus. Out of scope: estimating how often errors occur in real or natural policy rollouts, certifying the safety of physical robots, or claims about real-world performance without sim-to-real validation.",
+  "rai:dataSocialImpact": "Supports transparent, reproducible evaluation of robot failure recovery. Report Normal SR (clean-start success over 50 episodes per task following MimicGen's evaluation setting, per-task horizons capped at 500 steps) together with the Recovery Success Rate.",
+  "rai:dataReleaseMaintenancePlan": "Maintained by the authors. Data are hosted on Hugging Face and code on GitHub, in versioned releases with SHA256SUMS (this version: revision tag v1.2.0); errata and issues go through the GitHub issue tracker and the Hugging Face Community tab.",
   "rai:hasSyntheticData": true,
   "prov:wasDerivedFrom": [
     {
@@ -934,7 +834,7 @@
   "prov:wasGeneratedBy": {
     "@type": "prov:Activity",
     "name": "RecoverBench simulation, teleoperation and augmentation pipeline",
-    "description": "Replay upstream clean demonstrations, inject parameterized error skills, snapshot simulator states, collect SpaceMouse recoveries, and augment trajectories with MimicGen. See DATASHEET.md for collection and validation procedures; archive members and hashes are recorded in metadata/release_inventory.json."
+    "description": "Replay clean MimicGen source demonstrations, inject parameterized Error Skills, settle and validate, snapshot simulator states, collect SpaceMouse recoveries on training scenes, and generate and augment recovery trajectories with MimicGen-based tooling. See DATASHEET.md for collection and validation procedures; archive members and hashes are recorded in release_inventory.json (at the dataset root on Hugging Face; under metadata/ in the code repository)."
   },
   "citeAs": "Zijia Tang, Ganlong Zhao, Xingping Chen, Junye Chen, Zihao Mo, Zedi Wang, Guanbin Li. RecoverBench: A Systematic Benchmark for Error Recovery in Robotic Manipulation. NeurIPS 2026, Evaluations and Datasets Track (accepted).",
   "funder": [

@@ -1,6 +1,9 @@
 # Camera-ready release preparation
 
-`metadata/release_inventory.json` is the archive inventory.
+`metadata/release_inventory.json` is the archive inventory (on Hugging Face:
+`release_inventory.json` at the repository root). Release v1.2.0 is published under
+the Hugging Face revision tag `v1.2.0`; single files resolve at
+`https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/v1.2.0/<file>`.
 
 ## Download and inspect
 
@@ -10,7 +13,8 @@ python scripts/download_data.py data --verify-only
 python scripts/inspect_examples.py
 ```
 
-The five release archives total approximately 9.7 GB compressed. `--archives eval_data.tar`
+The four release archives (`eval_data.tar`, `training_scenes.tar`, `training_data.tar`,
+`recovery_mimicgen_generated.tar`) total approximately 9.2 GB compressed. `--archives eval_data.tar`
 selects just the evaluation scenes. `--seeds` additionally downloads upstream
 MimicGen seed demonstrations into `data/seed_demos/`. Configure seed dataset paths
 in `error_benchmark/configs/task_registry.yaml` for generation. Download requires
@@ -26,7 +30,9 @@ python scripts/build_release_metadata.py --eval /path/to/eval_data.tar \
 ```
 
 This preserves the source archives, emits CSV indexes, checks simulator-state and
-scene-ID overlap, and fails if a demonstration cannot be read.
+scene-ID overlap, and fails if a demonstration cannot be read. It writes `eval_scenes.csv`,
+`training_scenes.csv` and `recovery_demos.csv`; it does not index
+`recovery_mimicgen_generated.tar` (`mimicgen_generated.csv` is not produced by this command).
 
 ## Export public code
 
@@ -40,18 +46,21 @@ machine paths. It initializes an independent Git index with the exact three
 submodule commits from the source repository. Review the staged diff, commit it,
 then run `git submodule update --init --recursive` and the tests.
 
+The released scene JSONs are data files and are not rewritten: their
+`dataset.dataset_path` keeps the source-file path recorded at generation time on the
+internal cluster. No operator identity is recorded.
+
 ## Corpus composition
 
-The corpus contains 973 human, 668 generated, and 8,957 augmented trajectories (10,598 total). The 739-trajectory HDF5 artifact used by the reported Recovery policies is a separate artifact. Authors and affiliations are in `CITATION.cff`.
+The corpus contains 10,598 recovery trajectories in total: 1,641 collected recovery trajectories (human teleoperation and MimicGen-generated from training error scenes) and 8,957 trajectories augmented from the human demonstrations. The recovery-policy training data of the paper are successful recovery trajectories generated from training error scenes; regenerate them with `error_benchmark/scripts/augmentation/3c_generate_from_error_scene.py`. Authors and affiliations are in `CITATION.cff`.
 
 ## Integrated image observations
 
-Version 1.1.2 distributes all release data in five archives. The two camera arrays
-rendered from saved states are stored inside their human demonstration NPZs in
-`training_data.tar`. Their `camera_state_indices`, `camera_state_times`,
-`camera_source` and `camera_metadata` fields specify alignment and provenance.
-See `docs/DATA_FORMAT.md`. Complete numerical payloads and corpus counts remain
-unchanged.
+The two camera arrays rendered from saved states are stored inside their human
+demonstration NPZs in `training_data.tar`. Their `camera_state_indices`,
+`camera_state_times`, `camera_source` and `camera_metadata` fields specify alignment
+and provenance. See `docs/DATA_FORMAT.md`. Complete numerical payloads and corpus
+counts remain unchanged.
 
 To regenerate images from saved states:
 
@@ -66,6 +75,17 @@ The integration command verifies source hashes, demo identity, image dimensions,
 state indices and timestamps, preserves existing NPY payloads byte-for-byte, and
 refuses to overwrite an output or replace existing image fields.
 
+## Maintenance
+
+Report issues and errata through the GitHub issue tracker
+(https://github.com/ErrorRecoveryBenchmark/ErrorRecoveryBenchmark/issues) or the
+Hugging Face Community tab
+(https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/discussions).
+
 ## Changelog
 
+- v1.2.0: documentation aligned with the paper; the release consists of four archives
+  (`eval_data.tar`, `training_scenes.tar`, `training_data.tar`,
+  `recovery_mimicgen_generated.tar`), whose files are unchanged from v1.1.2 (identical
+  checksums); download and metadata URLs are pinned to the revision tag `v1.2.0`.
 - v1.1.2: documentation update; data archives unchanged from v1.1.1.

@@ -1,8 +1,9 @@
 #!/usr/bin/env python
 """
-E8: collision_self - Move EEF toward robot body to approach self-collision.
+E7: collision_self - Move EEF toward robot body to approach self-collision.
 
-Degrees: D0, D1
+Degrees: D0 (retract 5-10 cm toward the base, 0-3 cm down),
+         D1 (retract 8-15 cm, 3-8 cm down)
 Phases: reach, lift, transport
 Injection: Command EEF toward robot base/links to approach joint limits
            or trigger self-contact detection

@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-E13: position_error - Move EEF to wrong position.
+E12: position_error - Move EEF to wrong position.
 
 Degrees: D0 (translation only), D1 (larger translation + rotation)
 Phases: reach, pre_grasp, lift, transport

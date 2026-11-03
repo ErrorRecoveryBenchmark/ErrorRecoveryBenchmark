@@ -10,7 +10,7 @@ Operational tutorial for collecting human recovery demonstrations in RecoverBenc
 
 ## 1. Overview
 
-RecoverBench requires human recovery demonstrations to train recovery policies. Operators use a SpaceMouse to teleoperate a Sawyer robot arm, recovering from injected error scenarios and completing the task.
+RecoverBench requires human recovery demonstrations to train recovery policies. Operators use a SpaceMouse to teleoperate the task's robot arm (Sawyer for pick_place, Panda for the other five tasks), recovering from injected error scenarios and completing the task.
 
 **Supported tasks are listed in `error_benchmark/configs/task_registry.yaml`.**
 

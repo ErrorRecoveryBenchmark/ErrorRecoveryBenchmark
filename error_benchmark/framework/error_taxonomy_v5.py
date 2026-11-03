@@ -7,9 +7,10 @@ with a simpler, task-semantics-based taxonomy:
 
     12 Error Skills x D0/D1 degrees = 24 subtypes
 
-Degrees (difficulty-based, not strict modality):
-    D0 = Easy: small displacement (<10-15cm), prefer no rotation
-    D1 = Hard: large displacement (>10-15cm), prefer rotation
+Degrees: the degree (D0/D1) of a scene is the degree commanded at injection.
+Each Error Skill has its own D0/D1 sampling ranges (configs/benchmark_v5.yaml
+and the skill modules; paper appendix, Table 5). D0 is the milder setting and
+D1 the more disruptive one.
 
 Error Skills (all support D0 + D1):
     E1:  grasp_misalignment     D0/D1  (2 subtypes)
@@ -35,8 +36,8 @@ from typing import Dict, List, Any, Tuple
 
 class ErrorDegree(str, Enum):
     """Error degree (difficulty-based)"""
-    D0 = "D0"  # Easy: small displacement (<10-15cm), prefer no rotation
-    D1 = "D1"  # Hard: large displacement (>10-15cm), prefer rotation
+    D0 = "D0"  # Milder commanded perturbation (per-skill ranges, paper Table 5)
+    D1 = "D1"  # More disruptive commanded perturbation (per-skill ranges, paper Table 5)
 
 
 # ─── Error Skill Names ───────────────────────────────────

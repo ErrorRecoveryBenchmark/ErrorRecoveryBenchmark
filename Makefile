@@ -2,7 +2,7 @@
 # Makefile for RecoverBench v5.0
 # ═══════════════════════════════════════════════════════
 
-.PHONY: help test test-unit smoke clean v5-collect v5-scan v5-schedule v5-inject v5-pipeline v5-smoke v5-test v5-all-tasks v5-all-smoke v5-training v5-training-task v5-mass-gen v5-mass-gen-resume recovery-collect recovery-augment recovery-mcm recovery-diffusion recovery-pipeline
+.PHONY: help test test-unit smoke clean v5-collect v5-scan v5-schedule v5-inject v5-pipeline v5-smoke v5-test v5-all-tasks v5-all-smoke v5-training v5-training-task recovery-collect recovery-augment recovery-mcm recovery-diffusion recovery-pipeline
 
 # 默认目标
 help:
@@ -28,10 +28,6 @@ help:
 	@echo "  Training Scene Generation:"
 	@echo "    make v5-training        - Generate training scenes (all 6 tasks, 10/subtype)"
 	@echo "    make v5-training-task   - Generate for single task (V5_TASK=pick_place)"
-	@echo ""
-	@echo "  Mass Generation (1000/subtype):"
-	@echo "    make v5-mass-gen        - Generate 1000 scenes per subtype (all tasks)"
-	@echo "    make v5-mass-gen-resume - Resume mass generation (skip collect/scan)"
 	@echo ""
 	@echo "  Recovery Demo Collection & Augmentation:"
 	@echo "    make recovery-collect  RECOVERY_TASK=stack  - Stage 1: Collect recovery demos via teleop"
@@ -156,24 +152,6 @@ v5-training-task:
 v5-test:
 	@echo "Running v5 unit tests..."
 	pytest error_benchmark/tests/unit/test_v5_*.py -v
-
-# ─── Mass Generation (1000 per subtype) ───
-
-# Mass generate error scenes (all tasks, 1000 per subtype, 32 parallel workers, 1000 demos)
-v5-mass-gen:
-	@echo "Mass generating error scenes (target=1000/subtype, 32 workers, 1000 demos)..."
-	MUJOCO_GL=egl CUDA_VISIBLE_DEVICES=0 MUJOCO_EGL_DEVICE_ID=0 \
-	python error_benchmark/scripts/pipeline/run_v5_mass_generate.py \
-		--config $(V5_CONFIG) --target 1000 --batch_size 200 --num_demos 1000 \
-		--num_workers 32 --max_iterations 999
-
-# Resume mass generation (reuse existing trajectories and opportunity maps)
-v5-mass-gen-resume:
-	@echo "Resuming mass generation (32 workers)..."
-	MUJOCO_GL=egl CUDA_VISIBLE_DEVICES=0 MUJOCO_EGL_DEVICE_ID=0 \
-	python error_benchmark/scripts/pipeline/run_v5_mass_generate.py \
-		--config $(V5_CONFIG) --target 1000 --batch_size 200 \
-		--resume --skip_collect --skip_scan --num_workers 32 --max_iterations 999
 
 # ═══════════════════════════════════════════════════════
 # Recovery Demo Collection & Augmentation Pipeline

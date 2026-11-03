@@ -147,7 +147,7 @@ class TestStuckNoProgressSkill:
 
 
 class TestPositionErrorSkill:
-    """Tests for E13 position_error skill."""
+    """Tests for E12 position_error skill."""
 
     def setup_method(self):
         self.skill = PositionErrorSkill(

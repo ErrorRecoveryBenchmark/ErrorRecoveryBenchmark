@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Download, verify and safely extract the frozen RecoverBench release."""
+"""Download, verify and safely extract the frozen RecoverBench release (v1.2.0).
+
+Files are fetched from the Hugging Face revision tag v1.2.0, so the download
+does not change when the dataset's main branch moves.
+"""
 import argparse
 import hashlib
 import re
@@ -8,10 +12,19 @@ import tarfile
 import urllib.request
 from pathlib import Path, PurePosixPath
 
-BASE_URL = "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/main"
+RELEASE_REVISION = "v1.2.0"
+BASE_URL = f"https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/{RELEASE_REVISION}"
 ARCHIVES = ("eval_data.tar", "training_scenes.tar", "training_data.tar",
-            "recovery_mimicgen_generated.tar", "recovery_training_success_from_error.tar")
+            "recovery_mimicgen_generated.tar")
 TASKS = ("pick_place", "stack", "stack_three", "coffee", "threading", "three_piece_assembly")
+# Upstream MimicGen seed demonstrations used to generate the scenes: the human
+# source demonstrations for pick_place and the core D0 datasets for the other
+# five tasks. They are saved as <destination>/seed_demos/<task>.hdf5, the
+# layout that load_task_registry() falls back to (data/seed_demos/<task>.hdf5,
+# or $BENCHMARK_DATA/seed_demos/<task>.hdf5).
+MIMICGEN_DATASETS_URL = "https://huggingface.co/datasets/amandlek/mimicgen_datasets/resolve/main"
+SEED_DEMOS = {task: ("source/pick_place.hdf5" if task == "pick_place" else f"core/{task}_d0.hdf5")
+              for task in TASKS}
 
 
 def sha256(path):
@@ -100,7 +113,7 @@ def main():
                 safe_extract(args.destination / name, args.destination)
             if args.seeds:
                 for task in TASKS:
-                    download(f"https://huggingface.co/datasets/amandlek/mimicgen_datasets/resolve/main/source/{task}.hdf5",
+                    download(f"{MIMICGEN_DATASETS_URL}/{SEED_DEMOS[task]}",
                              args.destination / "seed_demos" / f"{task}.hdf5")
         print(f"Verified {len(args.archives)} archives in {args.destination.resolve()}")
     except (OSError, ValueError, tarfile.TarError) as exc:

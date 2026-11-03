@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-E10: trajectory_regression - Replay recent actions in reverse to regress progress.
+E9: trajectory_regression - Replay recent actions in reverse to regress progress.
 
 Degrees: D0, D1
 Phases: lift, transport

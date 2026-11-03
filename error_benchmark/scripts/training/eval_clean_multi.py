@@ -25,8 +25,9 @@ CONDA_BIN = Path(os.environ.get("CONDA_DIR", Path.home() / "miniconda3")) / "bin
 sys.path.insert(0, str(PROJECT_DIR))
 from error_benchmark.scripts.training.success_tracker import (
     ConsecutiveSuccessTracker,
-    SUCCESS_CRITERION_NAME,
+    SUCCESS_STREAK_CHOICES,
     SUCCESS_STREAK_FRAMES,
+    success_criterion_name,
 )
 
 TASK_PROMPTS = {
@@ -177,9 +178,11 @@ def main():
     parser.add_argument(
         "--success-streak-frames",
         type=int,
-        choices=(1, SUCCESS_STREAK_FRAMES),
+        choices=SUCCESS_STREAK_CHOICES,
         default=SUCCESS_STREAK_FRAMES,
-        help="1 reproduces the paper Pi0.5 sweep; 10 uses the current protocol.",
+        help="1 (default) is the first-success rule used for Table 2 of the paper; "
+             "10 requires 10 consecutive success frames (stricter, not comparable "
+             "to Table 2).",
     )
     parser.add_argument(
         "--external_server",
@@ -307,11 +310,7 @@ def main():
         "checkpoint": args.checkpoint,
         "checkpoint_step": Path(args.checkpoint).name,
         "max_steps": args.max_steps,
-        "success_criterion": (
-            "single_frame"
-            if args.success_streak_frames == 1
-            else SUCCESS_CRITERION_NAME
-        ),
+        "success_criterion": success_criterion_name(args.success_streak_frames),
         "success_streak_frames": args.success_streak_frames,
         "num_workers": args.num_workers,
         "seed_base": args.seed_base,
