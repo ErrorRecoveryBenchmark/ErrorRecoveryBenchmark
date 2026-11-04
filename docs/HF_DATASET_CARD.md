@@ -8,6 +8,16 @@ tags:
   - error-recovery
   - mujoco
   - robosuite
+configs:
+  - config_name: eval_scenes
+    data_files: eval_scenes.csv
+    default: true
+  - config_name: training_scenes
+    data_files: training_scenes.csv
+  - config_name: recovery_demos
+    data_files: recovery_demos.csv
+  - config_name: mimicgen_generated
+    data_files: mimicgen_generated.csv
 ---
 
 # RecoverBench
@@ -53,7 +63,10 @@ generated from training error scenes; they can be regenerated with
 
 ```bash
 # from the code repository
-python scripts/download_data.py /path/to/data
+# evaluation only: evaluation scenes (~26 MB) + upstream seed demos (needed to build the environments)
+python scripts/download_data.py /path/to/data --archives eval_data.tar --seeds
+# everything: four archives (~9.2 GB) + upstream seed demos
+python scripts/download_data.py /path/to/data --seeds
 export BENCHMARK_DATA=/path/to/data
 ```
 

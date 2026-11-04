@@ -138,7 +138,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--tcp-server-module",
         type=Path,
-        default=repo_root / "archive" / "v4" / "framework" / "vla_server.py",
+        default=repo_root / "error_benchmark" / "framework" / "vla_server.py",
     )
     return parser.parse_args()
 

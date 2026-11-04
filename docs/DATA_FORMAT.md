@@ -38,7 +38,7 @@ The degree (`D0`/`D1`) is the commanded injection degree; its per-skill paramete
 ranges are listed in the paper's appendix (Table 5). The train/evaluation
 disjointness check uses a state hash, SHA-256 of (task, subtype, float64
 `post_sim_state` bytes); it is unrelated to `env_fingerprint`.
-Fetch upstream seed demonstrations with `python scripts/download_data.py data --seeds`.
+Fetch upstream seed demonstrations with `python scripts/download_data.py data --seeds`; the evaluators need them to build the task environments.
 
 ## Demonstrations
 

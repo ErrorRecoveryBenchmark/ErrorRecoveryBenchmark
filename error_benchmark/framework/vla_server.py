@@ -419,8 +419,10 @@ class BatchedVLAServer:
 
     def __init__(self, model: BaseModelWrapper, host: str = "0.0.0.0",
                  port: int = 5555, max_clients: int = 16,
-                 batch_timeout_ms: int = 20, max_batch_size: int = 16):
+                 batch_timeout_ms: int = 20, max_batch_size: int = 16,
+                 inference_timeout: float = 60.0):
         self.model = model
+        self.inference_timeout = inference_timeout
         self.host = host
         self.port = port
         self.max_clients = max_clients
@@ -509,9 +511,9 @@ class BatchedVLAServer:
                         )
                         self._request_queue.put(req)
 
-                        # Wait for batch thread to fill in result (timeout 60s)
-                        if not req.result_event.wait(timeout=60.0):
-                            _send(conn, {"error": "Inference timeout (60s)"})
+                        # Wait for batch thread to fill in result
+                        if not req.result_event.wait(timeout=self.inference_timeout):
+                            _send(conn, {"error": f"Inference timeout ({self.inference_timeout:g}s)"})
                             continue
 
                         if req.error is not None:
@@ -710,6 +712,8 @@ def main():
                         help="Max batch size for inference (batched mode)")
     parser.add_argument("--batch_timeout_ms", type=int, default=20,
                         help="Max wait time (ms) to collect a batch (batched mode)")
+    parser.add_argument("--inference_timeout", type=float, default=60.0,
+                        help="Max wait time (s) for one inference result (batched mode)")
     args = parser.parse_args()
 
     logging.basicConfig(
@@ -745,6 +749,7 @@ def main():
             max_clients=args.max_clients,
             max_batch_size=args.max_batch_size,
             batch_timeout_ms=args.batch_timeout_ms,
+            inference_timeout=args.inference_timeout,
         )
     else:
         server = VLAServer(model, host=args.host, port=args.port)

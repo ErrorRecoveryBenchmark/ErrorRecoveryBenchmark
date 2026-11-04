@@ -47,11 +47,11 @@ Each scene is rolled out **once**; the scene is the unit of analysis. Whether th
 
 ## 3. Clean-start evaluation (Normal Success Rate)
 
-**Procedure.** Run the same policy from each task's clean initial-state distribution, following MimicGen's evaluation setting: **50 episodes per task**, with MimicGen's per-task rollout horizons capped at 500 steps (400 steps for coffee, stack, stack_three and threading; 500 for pick_place and three_piece_assembly), using the D0 environment variant of each task. An episode succeeds as soon as the environment reports success (first-success rule). Normal SR = (# successful episodes) / 50 per task; **Avg is the unweighted mean of the six per-task rates.**
+**Procedure.** Run the same policy from each task's clean initial-state distribution, following MimicGen's evaluation setting: **50 episodes per task**, with MimicGen's per-task rollout horizons capped at 500 steps (400 steps for coffee, stack, stack_three and threading; 500 for pick_place and three_piece_assembly), using the D0 environment variant of each task. An episode succeeds as soon as the environment reports success (first-success rule). Normal SR = (# successful episodes) / 50 per task; **Avg is the unweighted mean of the six per-task rates.** Exception: the BC-RNN Normal SR in Table 2 used a 500-step horizon for all six tasks (§6).
 
 **Reference script.** `error_benchmark/scripts/training/eval_mimicgen_clean_start.py` (the Normal SR evaluator, for policies served through openpi), launched for all six tasks by `error_benchmark/scripts/training/launch_pi05_mimicgen_sr.sh`. It waits 10 neutral steps for objects to settle before the policy acts (not counted) and executes 5 actions per predicted chunk.
 
-`eval_bc_rnn_error_scenes.py` also runs clean-start rollouts for BC-RNN checkpoints (`--num_clean 50`, same success rule as §1). It uses one `--max_steps` budget for all tasks (default 500); set `--max_steps` to the task's horizon above to follow this protocol.
+`eval_bc_rnn_error_scenes.py` also runs clean-start rollouts for BC-RNN checkpoints (`--num_clean 50`, same success rule as §1). Its clean-start budget is `--clean_max_steps` (default: `--max_steps`, 500); set `--clean_max_steps` to the task's horizon above to follow this protocol while keeping the 500-step error-scene budget. The BC-RNN Normal SR in Table 2 used 500 steps for all tasks (§6).
 
 **Leaderboard entries report Normal SR and RSR for every task.**
 

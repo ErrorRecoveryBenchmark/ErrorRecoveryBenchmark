@@ -615,7 +615,12 @@ def main():
     parser = argparse.ArgumentParser(description="Evaluate BC-RNN on error scenes")
     parser.add_argument("--task", type=str, required=True, choices=BC_RNN_TASK_KEYS)
     parser.add_argument("--gpu", type=int, default=0)
-    parser.add_argument("--max_steps", type=int, default=500)
+    parser.add_argument("--max_steps", type=int, default=500,
+                        help="Step budget of the error-scene rollouts (RSR); also of the "
+                             "clean-start rollouts unless --clean_max_steps is set")
+    parser.add_argument("--clean_max_steps", type=int, default=None,
+                        help="Step budget of the clean-start rollouts (Normal SR); default: "
+                             "--max_steps. Table 2 used 500 for all tasks.")
     parser.add_argument("--num_clean", type=int, default=50)
     parser.add_argument("--output_dir", type=str, default=None)
     parser.add_argument("--skip_clean", action="store_true")
@@ -647,6 +652,7 @@ def main():
     parser.add_argument("--eval_manifest", type=str, default=None,
                         help="Path to eval_set_manifest.json; restrict error scenes to the sampled set")
     args = parser.parse_args()
+    clean_max_steps = args.clean_max_steps or args.max_steps
 
     task_key = args.task
     gpu_id = args.gpu
@@ -690,6 +696,7 @@ def main():
         "checkpoint_epoch": checkpoint_epoch,
         "timestamp": datetime.now().isoformat(),
         "max_steps": args.max_steps,
+        "clean_max_steps": clean_max_steps,
         "success_criterion": success_criterion_name(args.success_streak_frames),
         "success_streak_frames": args.success_streak_frames,
         "clean_method": args.clean_method,
@@ -739,7 +746,7 @@ def main():
             logger.info(f"{'='*60}")
             if args.clean_method == "robomimic":
                 clean_results = evaluate_clean_rollouts_robomimic(
-                    checkpoint_path, args.num_clean, horizon=args.max_steps
+                    checkpoint_path, args.num_clean, horizon=clean_max_steps
                 )
                 # The legacy path uses robomimic's own success criterion, not the
                 # --success-streak-frames rule; record that inside the clean section so
@@ -748,7 +755,7 @@ def main():
             else:
                 clean_results = evaluate_clean_rollouts(
                     env, env_wrapper, policy,
-                    num_rollouts=args.num_clean, max_steps=args.max_steps,
+                    num_rollouts=args.num_clean, max_steps=clean_max_steps,
                     success_streak_frames=args.success_streak_frames,
                 )
             combined_results["clean_rollouts"] = clean_results

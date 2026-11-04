@@ -1,10 +1,12 @@
-# Error Recovery Benchmark
+# RecoverBench: A Systematic Benchmark for Error Recovery in Robotic Manipulation
+
+Paper: NeurIPS 2026, Evaluations and Datasets Track · Dataset: [Hugging Face](https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark) · Evaluation protocol: [EVALUATION.md](EVALUATION.md)
 
 RecoverBench is a benchmark for evaluating **error recovery** in robotic manipulation. It provides 1,360 validated post-error scenes over 6 MuJoCo manipulation tasks (robosuite 1.4.1, MuJoCo 2.3.2; Sawyer for pick_place, Panda for the other five tasks), a separately generated training scene pool, and a pipeline for collecting and augmenting recovery demonstrations: a human operator teleoperates the arm with a SpaceMouse from injected error states (e.g., dropped objects, misaligned grasps, collisions) and completes the original task.
 
 ## Overview
 
-The benchmark pipeline has three stages:
+The benchmark is used by evaluating a policy on the released post-error scenes ([Evaluate a Policy](#evaluate-a-policy)). The pipeline that builds the scenes and the recovery corpus has three stages:
 
 1. **Error scene generation** (v5 pipeline) — inject errors into clean trajectories to produce error scenes
 2. **Recovery demo collection** — human teleoperates from error scenes, producing recovery demonstrations
@@ -86,8 +88,8 @@ The v1.2.0 release contains four data archives (approximately 9.2 GB): `eval_dat
 
 ```bash
 python scripts/download_data.py data
-# Optional: also fetch upstream seed demos for scene generation
-# python scripts/download_data.py data --seeds
+# Upstream MimicGen seed demos: needed for evaluation (environment construction) and scene generation
+python scripts/download_data.py data --archives eval_data.tar --seeds
 ```
 
 See [examples/](examples/) for small samples and a CPU-only format check:
@@ -102,11 +104,35 @@ Hugging Face revision tag `v1.2.0`
 (`https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/resolve/v1.2.0/<file>`)
 and verifies them against `SHA256SUMS`. Pass `--archives eval_data.tar`
 to fetch only the evaluation set. `--seeds` fetches the upstream MimicGen seed
-demonstrations used for scene generation (the source demonstrations for pick_place,
-the core D0 datasets for the other five tasks) into `data/seed_demos/`; select other
-seed HDF5 paths in `error_benchmark/configs/task_registry.yaml` when regenerating scenes.
+demonstrations (the source demonstrations for pick_place, the core D0 datasets for the
+other five tasks) into `data/seed_demos/`. They are required for evaluation, because the
+evaluators build each task environment from the `env_args` stored in these files, and for
+scene generation; select other seed HDF5 paths in `error_benchmark/configs/task_registry.yaml`
+when regenerating scenes.
 
 ## Usage
+
+### Evaluate a Policy
+
+To evaluate an existing policy you need only the evaluation scenes and the seed
+demonstrations (task environments are built from the `env_args` stored in the seed HDF5 files):
+
+```bash
+python scripts/download_data.py data --archives eval_data.tar --seeds   # evaluation scenes (~26 MB) + seed demos
+export BENCHMARK_DATA=$(pwd)/data
+```
+
+1. For each scene in `data/error_scenes/<task>/scenes/`, reset the environment to the stored
+   `post_sim_state`, apply one neutral action (not counted), and run the policy for at most 500 steps.
+2. Score success with the first-success rule and report the Recovery Success Rate per task and the
+   unweighted six-task average, together with Normal SR from clean starts.
+3. The reference evaluators below implement this loop (BC-RNN: `evaluate_error_scenes` in
+   `eval_bc_rnn_error_scenes.py`; Pi 0.5: `eval_pi05_error_scenes_multi.py`) and can be adapted to another
+   policy. The full protocol, and what makes a result comparable to Table 2, is in [EVALUATION.md](EVALUATION.md).
+
+Scene generation, recovery-demo collection and augmentation (below) are only needed to build new
+scenes or training data.
+
 
 ### V5 Error Scene Pipeline
 
@@ -162,7 +188,7 @@ MUJOCO_GL=egl CUDA_VISIBLE_DEVICES=0 python \
 # Recovery-policy training data: successful recovery trajectories generated
 # from training error scenes with the MimicGen data generator (Linux/EGL)
 MUJOCO_GL=egl python error_benchmark/scripts/augmentation/3c_generate_from_error_scene.py \
-    --task stack --num-workers 48 --max-attempts 10
+    --task stack --scenes-dir data/training_scenes/stack/scenes --num-workers 48 --max-attempts 10
 
 # Stage 4A: Generate MCM training data
 python error_benchmark/scripts/conversion/4a_generate_mcm_training_data.py \
@@ -187,6 +213,8 @@ bash error_benchmark/scripts/training/train_bc_rnn_baseline.sh stack 0 recovery 
 python error_benchmark/scripts/training/eval_bc_rnn_error_scenes.py \
     --task stack --checkpoint <model_epoch_N.pth> --scenes_dir data/error_scenes/stack/scenes \
     --success-streak-frames 1
+# BC-RNN Normal SR in Table 2 used 500 steps for all tasks (the default); --clean_max_steps sets the
+# clean-start budget separately from the 500-step error-scene budget (--max_steps).
 
 # Pi0.5 LoRA finetuning from the Pi 0.5 base checkpoint (Linux/Slurm cluster). Both launchers call
 # openpi scripts/train.py with the TrainConfigs pi05_benchmark_<task>_merged_finetune; these configs

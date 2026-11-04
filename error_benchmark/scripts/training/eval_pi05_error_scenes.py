@@ -51,7 +51,7 @@ CONDA_DIR = Path(
     or Path.home() / "miniconda3"
 )
 CONDA_BIN = CONDA_DIR / "bin" / "conda"
-VLA_SERVER_PY = PROJECT_DIR / "archive" / "v4" / "framework" / "vla_server.py"
+VLA_SERVER_PY = PROJECT_DIR / "error_benchmark" / "framework" / "vla_server.py"
 SCENES_BASE = PROJECT_DIR / "error_benchmark" / "outputs" / "v5_training"
 CHECKPOINT_BASE = OPENPI_DIR / "checkpoints"
 DEFAULT_OUTPUT_DIR = PROJECT_DIR / "error_benchmark" / "outputs" / "eval_pi05_error_scenes"

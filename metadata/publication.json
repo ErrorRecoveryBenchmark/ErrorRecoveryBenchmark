@@ -1,11 +1,11 @@
 {
   "repo": "ErrorRecovery/ErrorRecoveryBenchmark",
-  "previous_revision": null,
-  "revision": null,
+  "previous_revision": "08298a41e6294526e8318aa42c1f584d928f6b58",
+  "revision": "f2f9cfe9ad2135f40c0b47a70269cc806541b58d",
   "tag": "v1.2.0",
-  "url": null,
+  "url": "https://huggingface.co/datasets/ErrorRecovery/ErrorRecoveryBenchmark/tree/v1.2.0",
   "version": "1.2.0",
-  "status": "staged locally; previous_revision, revision and url are filled in when v1.2.0 is uploaded",
+  "status": "published; revision is the commit of tag v1.2.0, previous_revision the commit of tag v1.1.2",
   "files_note": "'files' lists the complete contents of the dataset repository at revision tag v1.2.0 (unchanged data archives included); 'deleted' lists files present in v1.1.2 and removed in v1.2.0.",
   "files": [
     "CITATION.cff",

@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 PROJECT_DIR = Path(__file__).resolve().parents[3]
-VLA_SERVER_PY = PROJECT_DIR / "archive" / "v4" / "framework" / "vla_server.py"
+VLA_SERVER_PY = PROJECT_DIR / "error_benchmark" / "framework" / "vla_server.py"
 CONDA_BIN = Path(os.environ.get("CONDA_DIR", Path.home() / "miniconda3")) / "bin" / "conda"
 
 TASK_PROMPTS = {

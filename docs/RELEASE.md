@@ -16,7 +16,8 @@ python scripts/inspect_examples.py
 The four release archives (`eval_data.tar`, `training_scenes.tar`, `training_data.tar`,
 `recovery_mimicgen_generated.tar`) total approximately 9.2 GB compressed. `--archives eval_data.tar`
 selects just the evaluation scenes. `--seeds` additionally downloads upstream
-MimicGen seed demonstrations into `data/seed_demos/`. Configure seed dataset paths
+MimicGen seed demonstrations into `data/seed_demos/`; they are required for evaluation
+(environment construction) and generation. Configure seed dataset paths
 in `error_benchmark/configs/task_registry.yaml` for generation. Download requires
 all selected archives to have unique entries in `SHA256SUMS`; all hashes are checked
 before extraction. Downloads use `.part` files and resume when the server supports it.

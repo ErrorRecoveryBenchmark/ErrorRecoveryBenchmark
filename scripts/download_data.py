@@ -92,7 +92,7 @@ def main():
     parser.add_argument("destination", nargs="?", type=Path, default=Path("data"))
     parser.add_argument("--base-url", default=BASE_URL, help="Versioned release URL or local file:// mirror")
     parser.add_argument("--archives", nargs="+", choices=ARCHIVES, default=list(ARCHIVES))
-    parser.add_argument("--seeds", action="store_true", help="Also download upstream MimicGen seed demos for regeneration")
+    parser.add_argument("--seeds", action="store_true", help="Also download upstream MimicGen seed demos (needed for evaluation and regeneration)")
     parser.add_argument("--verify-only", action="store_true", help="Check existing archives without network or extraction")
     args = parser.parse_args()
     try:

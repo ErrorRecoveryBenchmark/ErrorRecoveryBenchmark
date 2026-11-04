@@ -370,6 +370,9 @@ def main():
     parser.add_argument("--dry-run", type=int, default=None)
     parser.add_argument("--max-attempts", type=int, default=10, help="Max attempts per scene")
     parser.add_argument("--source-dataset", default=None, help="Override source dataset path")
+    parser.add_argument("--scenes-dir", default=None,
+                        help="Training error scenes of the task (default: error_benchmark/outputs/v5_training/<task>/scenes; "
+                             "for the downloaded release: data/training_scenes/<task>/scenes)")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -389,7 +392,11 @@ def main():
     logger.info("Using source dataset: %s", source_dataset)
 
     # Error scenes
-    scenes_dir = PROJECT_ROOT / "error_benchmark" / "outputs" / "v5_training" / args.task / "scenes"
+    scenes_dir = Path(args.scenes_dir) if args.scenes_dir else (
+        PROJECT_ROOT / "error_benchmark" / "outputs" / "v5_training" / args.task / "scenes")
+    if not scenes_dir.is_dir():
+        logger.error("Scenes directory not found: %s", scenes_dir)
+        sys.exit(1)
     output_dir = PROJECT_ROOT / "error_benchmark" / "outputs" / "recovery" / "mimicgen_generated" / args.task
     output_dir.mkdir(parents=True, exist_ok=True)
 
